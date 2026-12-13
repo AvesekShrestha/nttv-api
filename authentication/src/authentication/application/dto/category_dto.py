@@ -12,6 +12,7 @@ class CategoryCreateDTO:
 class CategoryUpdateDTO:
     name: str | None
     description: str | None
+    status: bool | None
 
 
 @dataclass

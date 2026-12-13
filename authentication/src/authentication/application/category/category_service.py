@@ -1,3 +1,5 @@
+from fastapi import status
+
 from authentication.application.dto.category_dto import CategoryCreateDTO, CategoryResponseDTO, CategoryUpdateDTO
 from authentication.application.dto.category_query_dto import CategoryQueryDTO
 from authentication.application.exceptions.category_exception import CategoryDoesNotExists
@@ -90,6 +92,9 @@ class CategoryService(ICategoryService):
 
         if payload.description:
             category.change_description(payload.description)
+
+        if payload.status: 
+            category.change_activation(payload.status)
 
         category = await self.category_repository.update(
             aggregate=category,

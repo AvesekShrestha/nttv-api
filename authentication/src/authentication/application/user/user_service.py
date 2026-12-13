@@ -104,6 +104,7 @@ class UserService(IUserService):
         await self.otp_repository.add(otp)
 
         event_data : UserCreatedEvent = UserCreatedEvent(
+            user_id=user_id,
             email=user.email,
             otp=raw_otp
         )

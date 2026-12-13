@@ -89,8 +89,10 @@ class AuthService(IAuthService):
             payload.password
         )
 
+        user_id : str = self._id_generator.generate_user_id()
+
         user: UserAggregrate = UserAggregrate.create(
-            id=self._id_generator.generate_user_id(),
+            id=user_id,
             username=payload.username,
             email=payload.email,
             password=hashed_password,
@@ -109,6 +111,7 @@ class AuthService(IAuthService):
         await self._otp_repository.add(otp)
 
         event_data : UserCreatedEvent = UserCreatedEvent(
+            user_id=user_id,
             email=user.email,
             otp=raw_otp
         )

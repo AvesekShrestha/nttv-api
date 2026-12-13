@@ -1,3 +1,4 @@
+from pydantic import ValidationError
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -28,6 +29,15 @@ class ErrorHandlerMiddleware(BaseHTTPMiddleware):
                 },
             )
 
+        except ValidationError as exc:
+            return JSONResponse(
+                status_code=422,
+                content={
+                    "code": "validation_error",
+                    "message": "Request validation failed",
+                    "errors": exc.errors(),
+                },
+            )
         except Exception as exc:
             return JSONResponse(
                 status_code=500,
