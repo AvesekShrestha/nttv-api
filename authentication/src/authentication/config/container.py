@@ -20,14 +20,17 @@ from authentication.infrastructure.persistence.sqlalchemy.repositories.outbox_re
 from authentication.infrastructure.persistence.sqlalchemy.repositories.token_repository import TokenRepository
 from authentication.infrastructure.persistence.sqlalchemy.repositories.user_respository import UserRepository
 from authentication.infrastructure.persistence.sqlalchemy.repositories.category_repository import CategoryRepository
+from authentication.infrastructure.persistence.sqlalchemy.repositories.session_repository import SessionRepository
 from authentication.infrastructure.persistence.sqlalchemy.repositories.team_repository import TeamRepository
 from authentication.infrastructure.persistence.sqlalchemy.unit_of_work import UnitOfWork
 from authentication.infrastructure.messaging.kafka.producer import KafkaProducer
 from authentication.infrastructure.workers.outbox_worker import OutboxWorker
+from authentication.infrastructure.persistence.sqlalchemy.database import session_factory
 
 class Container(containers.DeclarativeContainer):
     config = providers.Configuration()
 
+    session_factory = providers.Object(session_factory)
     session = providers.Dependency(instance_of=AsyncSession)
 
     hasher = providers.Singleton(Hasher)
@@ -79,10 +82,16 @@ class Container(containers.DeclarativeContainer):
         session=session
     )
 
+    session_repository = providers.Factory(
+        SessionRepository,
+        session=session
+    )
+
     auth_service = providers.Factory(
         AuthService,
         user_repository=user_repository,
         token_repository=token_repository,
+        session_repository=session_repository,
         outbox_repository=outbox_repository,
         otp_repository=otp_repository,
         hasher=hasher,

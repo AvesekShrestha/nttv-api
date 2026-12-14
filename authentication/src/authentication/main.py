@@ -28,6 +28,7 @@ def health_check():
 app.add_middleware(
     JWTAuthenticationMiddleware,
     jwt_generator=container.jwt_generator(),
+    session_factory=container.session_factory()
 )
 
 app.add_middleware(

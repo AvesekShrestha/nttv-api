@@ -4,7 +4,6 @@ from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from authentication.infrastructure.persistence.sqlalchemy.database import Base
-from authentication.infrastructure.persistence.sqlalchemy.models.user_model import User
 
 
 class RefreshToken(Base):
@@ -15,9 +14,10 @@ class RefreshToken(Base):
         primary_key=True,
     )
 
-    user_id: Mapped[str] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"),
+    session_id: Mapped[str] = mapped_column(
+        ForeignKey("user_sessions.id", ondelete="CASCADE"),
         nullable=False,
+        index=True,
     )
 
     token_hash: Mapped[str] = mapped_column(
@@ -36,3 +36,11 @@ class RefreshToken(Base):
         nullable=True,
     )
 
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+    )
+
+    session: Mapped["UserSession"] = relationship(
+        back_populates="refresh_tokens"
+    )

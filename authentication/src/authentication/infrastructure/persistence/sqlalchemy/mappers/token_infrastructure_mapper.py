@@ -5,21 +5,23 @@ from authentication.infrastructure.persistence.sqlalchemy.models.token_model imp
 class TokenMapper:
 
     @staticmethod
-    def to_domain(model : RefreshToken) -> TokenAggregrate:
+    def to_domain(model: RefreshToken) -> TokenAggregrate:
         return TokenAggregrate(
             _id=model.id,
+            _session_id=model.session_id,
             _token_hash=model.token_hash,
             _expires_at=model.expires_at,
-            _user_id=model.user_id,
+            _created_at=model.created_at,
             _revoked_at=model.revoked_at,
         )
 
     @staticmethod
-    def to_model(aggregate : TokenAggregrate) -> RefreshToken:
+    def to_model(aggregate: TokenAggregrate) -> RefreshToken:
         return RefreshToken(
             id=aggregate.id,
+            session_id=aggregate.session_id,
             token_hash=aggregate.token_hash,
             expires_at=aggregate.expires_at,
-            user_id=aggregate.user_id,
+            created_at=aggregate.created_at,
             revoked_at=aggregate.revoked_at,
         )

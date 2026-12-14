@@ -1,6 +1,6 @@
 from typing import Annotated, Optional
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, File, Form, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import ticket
@@ -43,12 +43,20 @@ async def get_by_id(ticket_id : str, session : AsyncSession = Depends(get_sessio
 
 
 @router.post("/")
-async def create(payload : TicketCreateDTO, session : AsyncSession = Depends(get_session), user : JWTPayload = Depends(get_current_user)) -> TicketResponseDTO :
+async def create(
+    payload: Annotated[TicketCreateDTO, Form()],
+    file: UploadFile = File(...),
+    session: AsyncSession = Depends(get_session),
+    user: JWTPayload = Depends(get_current_user),
+) -> TicketResponseDTO:
 
     container.session.override(session)
-    ticket_service : ITicketService = container.ticket_service()
+    ticket_service: ITicketService = container.ticket_service()
 
-    result = await ticket_service.create(payload=payload, user_id=user.sub)
+    result = await ticket_service.create(
+        payload=payload,
+        user_id=user.sub,
+    )
     return result
 
 @router.delete("/{ticket_id}", response_model=bool)
