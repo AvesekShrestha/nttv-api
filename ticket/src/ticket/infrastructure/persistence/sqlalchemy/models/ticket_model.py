@@ -4,7 +4,6 @@ from sqlalchemy import (
     ForeignKey,
     String,
     Text,
-    func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime, timezone
@@ -33,6 +32,11 @@ class Ticket(Base):
         nullable=False,
     )
 
+    attachment_url: Mapped[str | None] = mapped_column(
+        String(1024),
+        nullable=True,
+    )
+
     priority: Mapped[str] = mapped_column(
         String(20),
         nullable=False,
@@ -45,7 +49,7 @@ class Ticket(Base):
         default=TicketStatus.NEW.value,
     )
 
-    current_assignment_id : Mapped[str | None] = mapped_column(
+    current_assignment_id: Mapped[str | None] = mapped_column(
         String(30),
         nullable=True,
     )

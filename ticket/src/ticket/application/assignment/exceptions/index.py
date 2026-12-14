@@ -17,3 +17,10 @@ class AgentNotFound(ApplicationException) :
 
     def __init__(self, message: str, status=404):
         super().__init__(message, status)
+
+class AssignmentNotAcknowledged(ApplicationException):
+    code: str = "ASSIGNMENT_NOT_ACKNOWLEDGED"
+
+    def __init__(self, message: str, status=400):
+        super().__init__(message, status)
+

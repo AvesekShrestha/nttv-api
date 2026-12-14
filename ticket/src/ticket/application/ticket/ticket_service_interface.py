@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from fastapi import UploadFile
 
 from ticket.application.shared.pagination_response_dto import PaginatedResponse
 from ticket.application.ticket.dto.ticket_query_dto import TicketQueryDTO
@@ -23,7 +24,7 @@ class ITicketService(ABC) :
     async def get_all(self, query : TicketQueryDTO) -> PaginatedResponse[TicketResponseDTO] : pass
 
     @abstractmethod
-    async def create(self, payload : TicketCreateDTO, user_id : str) -> TicketResponseDTO: pass
+    async def create(self, payload : TicketCreateDTO, user_id : str, file : UploadFile | None) -> TicketResponseDTO: pass
 
     @abstractmethod
     async def delete(self, ticket_id : str) -> bool : pass

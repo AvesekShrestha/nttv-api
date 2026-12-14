@@ -19,4 +19,5 @@ class IUserService(ABC) :
     @abstractmethod
     async def create_staff(self, payload : CreateStaffDTO) -> UserResponseDTO : pass 
 
-
+    @abstractmethod
+    async def delete(self, user_id : str) -> bool : pass

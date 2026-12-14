@@ -1,10 +1,9 @@
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Self
 
-from sqlalchemy.engine import create
-
-from ticket.domain.assignment.exceptions.assignment_exception import InitialAssignmentNotFound
+from ticket.domain.assignment.exceptions.assignment_exception import (
+    InitialAssignmentNotFound,
+)
 from ticket.domain.shared.aggregate import AggregrateRoot
 from ticket.domain.ticket.entity.ticket_activity_entity import TicketActivityEntity
 from ticket.domain.ticket.exceptions.activity_exception import ActivityNotFound
@@ -22,10 +21,14 @@ class TicketAggregrate(AggregrateRoot[str]):
     _priority: TicketPriority = TicketPriority.MEDIUM
     _status: TicketStatus = TicketStatus.NEW
     _current_assignment_id: str | None = None
+    _attachment_url: str | None = None
+
     _activities: list[TicketActivityEntity] = field(default_factory=list)
     _created_at: datetime | None = None
     _updated_at: datetime | None = None
     _resolved_at: datetime | None = None
+
+    # Properties
 
     @property
     def title(self) -> str:
@@ -56,6 +59,10 @@ class TicketAggregrate(AggregrateRoot[str]):
         return self._current_assignment_id
 
     @property
+    def attachment_url(self) -> str | None:
+        return self._attachment_url
+
+    @property
     def activities(self) -> list[TicketActivityEntity]:
         return self._activities.copy()
 
@@ -71,6 +78,8 @@ class TicketAggregrate(AggregrateRoot[str]):
     def resolved_at(self) -> datetime | None:
         return self._resolved_at
 
+    # Factory
+
     @staticmethod
     def create(
         id: str,
@@ -79,7 +88,9 @@ class TicketAggregrate(AggregrateRoot[str]):
         category_id: str,
         created_by: str,
         priority: TicketPriority = TicketPriority.MEDIUM,
-    ) -> TicketAggregrate:
+        attachment_url: str | None = None,
+    ) -> "TicketAggregrate":
+
         now = datetime.now(timezone.utc)
 
         return TicketAggregrate(
@@ -90,9 +101,12 @@ class TicketAggregrate(AggregrateRoot[str]):
             _created_by=created_by,
             _priority=priority,
             _status=TicketStatus.NEW,
+            _attachment_url=attachment_url,
             _created_at=now,
             _updated_at=now,
         )
+
+    # Activity management
 
     def add_activity(self, activity: TicketActivityEntity) -> None:
         if activity.ticket_id != self.id:
@@ -108,19 +122,22 @@ class TicketAggregrate(AggregrateRoot[str]):
         activity_id: str,
         activity_type: str,
         actor_id: str | None,
-        created_at : datetime
+        created_at: datetime,
     ) -> TicketActivityEntity:
+
         activity = TicketActivityEntity.create(
             id=activity_id,
             ticket_id=self.id,
             activity_type=activity_type,
             actor_id=actor_id,
-            created_at=created_at
+            created_at=created_at,
         )
 
         self.add_activity(activity)
 
         return activity
+
+    # Ticket modifications
 
     def change_title(self, title: str) -> None:
         self._title = title
@@ -142,23 +159,33 @@ class TicketAggregrate(AggregrateRoot[str]):
         self._category_id = category_id
         self._touch()
 
+    def change_attachment(self, attachment_url: str | None) -> None:
+        self._attachment_url = attachment_url
+        self._touch()
+
     def mark_resolved(self, resolved_at: datetime) -> None:
         self._status = TicketStatus.RESOLVED
         self._resolved_at = resolved_at
         self._touch()
 
+    # Assignment management
+
     def has_initial_assignment(self) -> bool:
         return self._current_assignment_id is not None
 
-    def get_current_assignment_id(self) -> str : 
-        if self._current_assignment_id is None : raise InitialAssignmentNotFound("Ticket doesn't have any inital assignment")
+    def get_current_assignment_id(self) -> str:
+        if self._current_assignment_id is None:
+            raise InitialAssignmentNotFound(
+                "Ticket doesn't have any initial assignment"
+            )
+
         return self._current_assignment_id
 
-    def acknowldege(self) -> None : 
+    def acknowldege(self) -> None:
         self._status = TicketStatus.INPROCESS
         self._touch()
 
-    def complete(self, at : datetime) -> None : 
+    def complete(self, at: datetime) -> None:
         self._status = TicketStatus.COMPLETED
         self._resolved_at = at
         self._touch()
@@ -178,10 +205,11 @@ class TicketAggregrate(AggregrateRoot[str]):
         self._status = TicketStatus.ESCALATED
         self._touch()
 
-    def reassign(self, assignment_id : str) -> None : 
+    def reassign(self, assignment_id: str) -> None:
         self._current_assignment_id = assignment_id
         self._touch()
 
+    # Internal
+
     def _touch(self) -> None:
         self._updated_at = datetime.now(timezone.utc)
-

@@ -22,6 +22,7 @@ class TicketMapper:
             current_assignment_id=aggregate.current_assignment_id,
             category_id=aggregate.category_id,
             created_by=aggregate.created_by,
+            attachment_url=aggregate.attachment_url,
             created_at=aggregate.created_at,
             updated_at=aggregate.updated_at,
             resolved_at=aggregate.resolved_at,
@@ -44,6 +45,7 @@ class TicketMapper:
             _priority=TicketPriority.from_string(model.priority),
             _status=TicketStatus.from_string(model.status),
             _current_assignment_id=model.current_assignment_id,
+            _attachment_url=model.attachment_url,
             _activities=[
                 TicketActivityMapper.to_domain(activity)
                 for activity in model.activities
@@ -55,6 +57,7 @@ class TicketMapper:
 
     @staticmethod
     def to_domain_without_activities(model: Ticket) -> TicketAggregrate:
+
         return TicketAggregrate(
             _id=model.id,
             _title=model.title,
@@ -64,6 +67,7 @@ class TicketMapper:
             _priority=TicketPriority.from_string(model.priority),
             _status=TicketStatus.from_string(model.status),
             _current_assignment_id=model.current_assignment_id,
+            _attachment_url=model.attachment_url,
             _activities=[],
             _created_at=model.created_at,
             _updated_at=model.updated_at,

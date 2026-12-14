@@ -44,21 +44,24 @@ async def get_by_id(ticket_id : str, session : AsyncSession = Depends(get_sessio
 
 @router.post("/")
 async def create(
-    payload: Annotated[TicketCreateDTO, Form()],
-    file: UploadFile = File(...),
+    payload: Annotated[str, Form()],
+    file: UploadFile | None = File(None),
     session: AsyncSession = Depends(get_session),
     user: JWTPayload = Depends(get_current_user),
 ) -> TicketResponseDTO:
+
+    ticket_payload = TicketCreateDTO.model_validate_json(payload)
 
     container.session.override(session)
     ticket_service: ITicketService = container.ticket_service()
 
     result = await ticket_service.create(
-        payload=payload,
+        payload=ticket_payload,
         user_id=user.sub,
+        file=file,
     )
-    return result
 
+    return result
 @router.delete("/{ticket_id}", response_model=bool)
 async def delete(ticket_id : str, session : AsyncSession = Depends(get_session), _ = Depends(get_current_user)) -> bool : 
 

@@ -122,6 +122,10 @@ class UserService(IUserService):
         return self._to_response(result)
 
 
+    async def delete(self, user_id: str) -> bool:
+        await self.user_repository.delete(user_id=user_id)
+        return True
+
     def _to_response(self, aggregate : UserAggregrate) -> UserResponseDTO : 
         return UserResponseDTO(
             id=aggregate.id,

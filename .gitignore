@@ -48,4 +48,6 @@ Thumbs.db
 
 # Alembic
 # Keep migration files tracked; ignore generated local DB files if any
+/uploads/
 *.runtime/
+**/uploads/

@@ -10,6 +10,7 @@ from ticket.application.assignment.assignment_service import AssignmentService
 
 from ticket.config import settings
 
+from ticket.infrastructure.identity.file_upload import LocalFileStorage
 from ticket.infrastructure.messaging.consumer import Dispatcher
 from ticket.infrastructure.persistence.sqlalchemy.unit_of_work import UnitOfWork
 from ticket.infrastructure.persistence.sqlalchemy.repositories.ticket_repository import TicketRepository
@@ -48,6 +49,7 @@ class Container(containers.DeclarativeContainer):
     producer = providers.Singleton(KafkaProducer)
     jwt_generator = providers.Singleton(JWTGenerator)
 
+    file_storage = providers.Singleton(LocalFileStorage)
 
     unit_of_work = providers.Factory(
         UnitOfWork,
@@ -86,6 +88,7 @@ class Container(containers.DeclarativeContainer):
         outbox_repository=outbox_repository,
         assignment_repository=assignment_repository,
         datetime_provider=datetime_provider,
+        file_storage=file_storage,
         unit_of_work=unit_of_work
     )
 

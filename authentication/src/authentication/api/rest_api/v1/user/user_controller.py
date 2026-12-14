@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import session
 
+from authentication.api.rest_api.v1.dependencies import authorization
 from authentication.api.rest_api.v1.dependencies.authorization import require_roles
 from authentication.api.rest_api.v1.dependencies.authentication import get_current_user
 
@@ -55,3 +56,10 @@ async def create_staff(payload : CreateStaffDTO, session : AsyncSession = Depend
     result = await user_service.create_staff(payload=payload)
     return result
 
+@router.delete("/{user_id}", response_model=bool)
+async def delete(user_id : str, session : AsyncSession = Depends(get_session), _ = Depends(require_roles("admin"))):
+    container.session.override(session)
+    user_service = container.user_service()
+
+    result = await user_service.delete(user_id=user_id)
+    return result
