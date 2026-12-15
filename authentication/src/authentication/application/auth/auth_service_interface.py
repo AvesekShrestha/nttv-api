@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 
+from authentication.application.dto.forgot_password_dto import ForgotPasswordDTO, ResetPasswordDTO
 from authentication.application.dto.otp_dto import (
     OTPResendDTO,
     OTPVerifyDTO,
@@ -54,3 +55,17 @@ class IAuthService(ABC):
         payload: OTPVerifyDTO,
     ) -> bool:
         raise NotImplementedError
+
+    @abstractmethod
+    async def forgot_password(
+        self,
+        payload : ForgotPasswordDTO
+    )-> None : 
+        pass
+
+    @abstractmethod
+    async def reset_password(
+            self,
+            payload : ResetPasswordDTO
+    ) -> bool : 
+        pass

@@ -1,10 +1,13 @@
 from sqlalchemy import update
 from sqlalchemy.sql.functions import mode
 
+from authentication.application.dto.change_password_dto import ChangePasswordDTO
 from authentication.application.dto.user_query_dto import UserQueryDTO
 from authentication.application.dto.user_response_dto import UserResponseDTO
 from authentication.application.dto.create_staff_dto import CreateStaffDTO
+from authentication.application.dto.user_update_dto import UserUpdateDTO
 from authentication.application.events.user_created_event import UserCreatedEvent
+from authentication.application.exceptions.password_exception import InvalidPassword
 from authentication.application.interfaces.otp_repository_interface import IOTPRepository
 from authentication.application.interfaces.outbox_repository_interface import IOutboxRepository
 from authentication.application.shared.datetime_provider_interface import IDateTimeProvider
@@ -125,6 +128,41 @@ class UserService(IUserService):
     async def delete(self, user_id: str) -> bool:
         await self.user_repository.delete(user_id=user_id)
         return True
+
+    async def update(self, payload: UserUpdateDTO, user_id : str) -> UserResponseDTO:
+
+        user = await self.user_repository.get_by_id(user_id=user_id)
+        if user is None :
+            raise UserNotFound("User doesn't exists")
+
+        if payload.username is not None : 
+            user.change_username(username=payload.username)
+
+        await self.user_repository.update(aggregate=user)
+        await self.unit_of_work.commit()
+
+        return self._to_response(aggregate=user)
+
+    async def change_password(self, payload: ChangePasswordDTO, user_id : str) -> UserResponseDTO:
+
+        user = await self.user_repository.get_by_id(user_id=user_id)
+        if user is None :
+            raise UserNotFound("User doesn't exists")
+
+        verified_current_password = await self.hasher.verify(password=payload.current_password, hashed_password=user.password)
+        if not verified_current_password : 
+            raise InvalidPassword("Invalid current password")
+
+        if payload.new_password != payload.confirm_password : 
+            raise InvalidPassword("Both confirm and new password should match")
+
+        hashed_password = await self.hasher.hash(password=payload.new_password)
+        user.change_password(password=hashed_password)
+
+        await self.user_repository.update(aggregate=user)
+        await self.unit_of_work.commit()
+
+        return self._to_response(aggregate=user)
 
     def _to_response(self, aggregate : UserAggregrate) -> UserResponseDTO : 
         return UserResponseDTO(

@@ -10,9 +10,9 @@ class CategoryCreateDTO:
 
 @dataclass
 class CategoryUpdateDTO:
-    name: str | None
-    description: str | None
-    status: bool | None
+    name: str | None = None
+    description: str | None = None
+    status: bool | None = None
 
 
 @dataclass

@@ -1,8 +1,10 @@
 from abc import ABC, abstractmethod
 
+from authentication.application.dto.change_password_dto import ChangePasswordDTO
 from authentication.application.dto.create_staff_dto import CreateStaffDTO
 from authentication.application.dto.user_query_dto import UserQueryDTO
 from authentication.application.dto.user_response_dto import UserResponseDTO
+from authentication.application.dto.user_update_dto import UserUpdateDTO
 from authentication.application.shared.pagination_response import PaginatedResponse
 
 
@@ -21,3 +23,11 @@ class IUserService(ABC) :
 
     @abstractmethod
     async def delete(self, user_id : str) -> bool : pass
+
+    @abstractmethod
+    async def update(self, payload : UserUpdateDTO, user_id : str) -> UserResponseDTO: 
+        pass
+
+    @abstractmethod
+    async def change_password(self, payload : ChangePasswordDTO, user_id : str) -> UserResponseDTO :
+        pass

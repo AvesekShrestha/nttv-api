@@ -86,14 +86,14 @@ class CategoryService(ICategoryService):
         if category is None:
             raise CategoryDoesNotExists(f"Category with id {category_id} doesnot exists")
 
-        if payload.name:
+        if payload.name is not None:
             category.change_name(payload.name)
 
 
-        if payload.description:
+        if payload.description is not None:
             category.change_description(payload.description)
 
-        if payload.status: 
+        if payload.status is not None: 
             category.change_activation(payload.status)
 
         category = await self.category_repository.update(

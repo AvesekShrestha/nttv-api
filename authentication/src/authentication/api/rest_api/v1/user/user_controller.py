@@ -8,9 +8,12 @@ from authentication.api.rest_api.v1.dependencies import authorization
 from authentication.api.rest_api.v1.dependencies.authorization import require_roles
 from authentication.api.rest_api.v1.dependencies.authentication import get_current_user
 
+from authentication.application.dto.change_password_dto import ChangePasswordDTO
 from authentication.application.dto.create_staff_dto import CreateStaffDTO
 from authentication.application.dto.user_query_dto import UserQueryDTO
 from authentication.application.dto.user_response_dto import UserResponseDTO
+from authentication.application.dto.user_update_dto import UserUpdateDTO
+from authentication.application.exceptions.user_exception import InvalidRequest
 from authentication.application.shared.pagination_response import PaginatedResponse
 from authentication.application.user import user_service
 from authentication.application.shared.jwt_payload import JWTPayload
@@ -63,3 +66,28 @@ async def delete(user_id : str, session : AsyncSession = Depends(get_session), _
 
     result = await user_service.delete(user_id=user_id)
     return result
+
+@router.patch("/{user_id}", response_model=UserResponseDTO)
+async def update(user_id : str, payload : UserUpdateDTO, session : AsyncSession = Depends(get_session), user : JWTPayload = Depends(get_current_user)) : 
+
+    if user.sub != user_id : 
+        raise InvalidRequest("Can't change other's username")
+
+    container.session.override(session)
+    user_service = container.user_service()
+
+    result = await user_service.update(payload=payload,user_id=user_id)
+    return result
+
+@router.patch("/{user_id}", response_model=UserResponseDTO)
+async def change_password(user_id : str, payload : ChangePasswordDTO, session : AsyncSession = Depends(get_session), user : JWTPayload = Depends(get_current_user)) : 
+
+    if user.sub != user_id : 
+        raise InvalidRequest("Can't change other's password")
+
+    container.session.override(session)
+    user_service = container.user_service()
+
+    result = await user_service.change_password(payload=payload,user_id=user_id)
+    return result
+

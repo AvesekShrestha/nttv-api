@@ -91,5 +91,5 @@ class OTPAggregate(AggregrateRoot[str]):
         return OTPAggregate(
             _id=id,
             _email=email,
-            _otp_hash=otp_hash,
+            _otp_hash=otp_hash
         )

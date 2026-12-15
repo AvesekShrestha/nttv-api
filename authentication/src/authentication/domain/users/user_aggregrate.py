@@ -86,3 +86,4 @@ class UserAggregrate(AggregrateRoot[str]):
 
     def change_activation(self, activation: bool) -> None:
         self._is_active = activation
+

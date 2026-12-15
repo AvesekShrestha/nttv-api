@@ -6,6 +6,7 @@ from sqlalchemy.sql.functions import user
 from authentication.api.rest_api.v1.dependencies.authentication import get_current_user
 from authentication.api.rest_api.v1.dependencies.authorization import require_roles
 from authentication.application.auth import auth_service
+from authentication.application.dto.forgot_password_dto import ForgotPasswordDTO, ResetPasswordDTO
 from authentication.application.dto.login_dto import LoginDTO
 from authentication.application.dto.otp_dto import OTPResendDTO, OTPVerifyDTO
 from authentication.application.dto.user_response_dto import UserResponseDTO
@@ -110,3 +111,28 @@ async def verify_otp(payload : OTPVerifyDTO, session : AsyncSession = Depends(ge
     result = await auth_service.verify_otp(payload=payload)
 
     return result
+
+@router.post("/forgot-password", response_model=None)
+async def forgot_password(
+    payload : ForgotPasswordDTO,
+    session : AsyncSession = Depends(get_session)
+):
+    container.session.override(session)
+    auth_service = container.auth_service()
+
+    result = await auth_service.forgot_password(payload=payload)
+
+    return result
+
+@router.post("/reset-password", response_model=bool)
+async def reset_password(
+    payload : ResetPasswordDTO,
+    session : AsyncSession = Depends(get_session)
+):
+    container.session.override(session)
+    auth_service = container.auth_service()
+
+    result = await auth_service.reset_password(payload=payload)
+
+    return result
+

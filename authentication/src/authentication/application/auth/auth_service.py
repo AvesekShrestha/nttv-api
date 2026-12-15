@@ -1,5 +1,7 @@
 from datetime import timedelta
+from io import RawIOBase
 
+from authentication.application.dto.forgot_password_dto import ForgotPasswordDTO, ResetPasswordDTO
 from authentication.config import settings
 
 # Application interfaces
@@ -480,3 +482,73 @@ class AuthService(IAuthService):
         await self._unit_of_work.commit()
 
         return True
+
+    async def forgot_password(self, payload: ForgotPasswordDTO) -> None:
+
+        user = await self._user_repository.get_by_email(email=payload.email)
+        if user is None : 
+            raise UserNotFound("User not found")
+
+        otp = self._otp_generator.generate()
+        hashed_otp = await self._hasher.hash(password=otp)
+
+        otp_id = self._id_generator.generate_random_id()
+        otp_aggregate = OTPAggregate.create(
+            id=otp_id,
+            email=payload.email,
+            otp_hash=hashed_otp
+        )
+        await self._otp_repository.add(aggregate=otp_aggregate)
+
+        otp_event_payload = OTPResendEvent(
+            user_id=user.id,
+            email=payload.email,
+            otp=otp
+        )
+
+        otp_event = OutboxEvent.create(
+            key=otp_id,
+            event_id=self._id_generator.generate_event_id(),
+            event_type="otp.resend",
+            occurred_at=self._datetime_provider.now(),
+            data=otp_event_payload.model_dump(mode="json")
+        )
+
+        await self._outbox_repository.add(event=otp_event)
+        await self._unit_of_work.commit()
+
+        return None
+
+    async def reset_password(self, payload: ResetPasswordDTO) -> bool:
+
+        otp : OTPAggregate | None = await self._otp_repository.get_by_email(payload.email)
+
+        if otp is None : raise OTPNotFound("No valid otp present for this user")
+        valid_otp = self._hasher.verify(password=payload.otp, hashed_password=otp.otp_hash)
+
+        if not valid_otp : 
+            otp.record_failed_attempt()
+            raise InvalidOTP("Invalid otp")
+
+        if not otp.is_usable(self._datetime_provider.now()):
+            otp.record_failed_attempt()
+            raise OTPExpired("OTP is expired")
+
+        if payload.new_password != payload.confirm_password : 
+            raise InvalidPassword("Confirm and new password shouold match")
+
+        user = await self._user_repository.get_by_email(email=payload.email)
+
+        if user is None : 
+            raise UserNotFound("User with email doesnot exist")
+
+        hashed_password = await self._hasher.hash(password=payload.new_password)
+        user.change_password(password=hashed_password)
+
+        otp.mark_consumed()
+        await self._otp_repository.update(aggregate=otp)
+        await self._user_repository.update(aggregate=user)
+        await self._unit_of_work.commit()
+
+        return True
+

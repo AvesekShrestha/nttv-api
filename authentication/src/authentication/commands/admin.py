@@ -16,6 +16,10 @@ async def create_admin() -> None:
     password = getpass.getpass("Password: ")
     confirm_password = getpass.getpass("Confirm password: ")
 
+    if len(password) < 8 : 
+        print(f"Password length should be greater or should have 8 character")
+        return
+
     if password != confirm_password:
         print("Passwords do not match.")
         return
