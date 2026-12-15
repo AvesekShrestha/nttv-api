@@ -1,6 +1,11 @@
 from pydantic import ValidationError
-from analytics.application.exceptions import MissingRequiredAttributeException
-from analytics.application.shared.event_handler_interface import IEventHandler
+
+from analytics.application.exceptions import (
+    MissingRequiredAttributeException,
+)
+from analytics.application.shared.event_handler_interface import (
+    IEventHandler,
+)
 from analytics.domain.events.kafka_event import KafkaEvent
 from analytics.domain.events.sla_breach_event import SLABreachedEvent
 
@@ -18,7 +23,9 @@ from analytics.application.shared.id_generator_interface import IIdGenerator
 from analytics.domain.ticket_activity.entity.ticket_activity_entity import (
     TicketActivityEntity,
 )
-from analytics.domain.ticket_activity.ticket_activity import TicketActivityType
+from analytics.domain.ticket_activity.ticket_activity import (
+    TicketActivityType,
+)
 from analytics.domain.performance_mertic.entity.performance_matric_entity import (
     PerformanceMetricEntity,
 )
@@ -30,6 +37,7 @@ from analytics.config import settings
 
 
 class SLABreachedHandler(IEventHandler):
+
     def __init__(
         self,
         ticket_activity_repository: ITicketActivityRepository,
@@ -47,13 +55,18 @@ class SLABreachedHandler(IEventHandler):
         return "ticket.breached"
 
     async def handle(self, event: KafkaEvent[dict]) -> None:
+
+        # 1. Validate event payload
         try:
             payload = SLABreachedEvent.model_validate(event.data)
+
         except ValidationError as e:
             raise MissingRequiredAttributeException(
-                f"Required attribute is missing or null in ticket.sla_breached event: {e}"
+                f"Required attribute is missing or null "
+                f"in ticket.sla_breached event: {e}"
             )
 
+        # 2. Record ticket activity
         activity = TicketActivityEntity.create(
             activity_id=self._id_generator.generate_random_id(),
             source_event_id=event.id,
@@ -68,26 +81,25 @@ class SLABreachedHandler(IEventHandler):
 
         await self._ticket_activity_repository.save(activity)
 
-        metric_date = payload.deadline_at
-
+        # 3. Update agent performance metrics
         if payload.agent_id is not None:
             await self._update_performance_metric(
                 dimension_type="AGENT",
                 dimension_id=payload.agent_id,
-                metric_date=metric_date,
                 sla_type=payload.sla_type,
             )
 
+        # 4. Update team performance metrics
         if payload.team_id is not None:
             await self._update_performance_metric(
                 dimension_type="TEAM",
                 dimension_id=payload.team_id,
-                metric_date=metric_date,
                 sla_type=payload.sla_type,
             )
 
-        if payload.sla_type == "RESOLUTION" and payload.agent_id is not None:
-            await self._deduct_resolution_sla_points(
+        # 5. Deduct agent score for both SLA breach types
+        if payload.agent_id is not None:
+            await self._deduct_sla_breach_points(
                 event=event,
                 payload=payload,
             )
@@ -96,9 +108,9 @@ class SLABreachedHandler(IEventHandler):
         self,
         dimension_type: str,
         dimension_id: str,
-        metric_date,
         sla_type: str,
     ) -> None:
+
         metric = await self._performance_metric_repository.get_by_dimension(
             dimension_type=dimension_type,
             dimension_id=dimension_id,
@@ -119,16 +131,30 @@ class SLABreachedHandler(IEventHandler):
 
         await self._performance_metric_repository.save(metric)
 
-    async def _deduct_resolution_sla_points(
+    async def _deduct_sla_breach_points(
         self,
         event: KafkaEvent[dict],
         payload: SLABreachedEvent,
     ) -> None:
+
         if payload.agent_id is None:
             return
 
-        penalty_points = -abs(settings.RESOLUTION_SLA_BREACH_POINTS)
+        # Select penalty based on SLA type
+        if payload.sla_type == "ACKNOWLEDGMENT":
+            penalty_points = -abs(
+                settings.ACKNOWLEDGMENT_SLA_BREACH_POINTS
+            )
 
+        elif payload.sla_type == "RESOLUTION":
+            penalty_points = -abs(
+                settings.RESOLUTION_SLA_BREACH_POINTS
+            )
+
+        else:
+            return
+
+        # Create agent score deduction
         score = AgentScoreEntity.create(
             score_id=self._id_generator.generate_random_id(),
             agent_id=payload.agent_id,

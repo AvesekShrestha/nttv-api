@@ -39,6 +39,7 @@ from ticket.application.shared.id_generator_interface import IIdGenerator
 from ticket.application.exceptions.ticket_exception import TicketNotFound
 from ticket.application.assignment.exceptions.index import (
     AlreadyDispatched,
+    AssignmentNotDispatched,
     TeamNotFound,
     AgentNotFound,
 )
@@ -121,7 +122,6 @@ class AssignmentService(IAssignmentService):
         teams: list[TeamAssignmentDTO],
     ) -> None:
         team_ids = [team.team_id for team in teams]
-        print(team_ids)
 
         if len(team_ids) != len(set(team_ids)):
             raise InvalidReassignmentRequest("Duplicate team IDs are not allowed")
@@ -187,6 +187,7 @@ class AssignmentService(IAssignmentService):
             )
 
         await self._validate_reassignment_targets(request.teams)
+
 
         assignment_id = self.id_generator.generate_ticket_assignment_id()
         now = self.datetime_provider.now()
@@ -428,6 +429,15 @@ class AssignmentService(IAssignmentService):
         )
 
         ticket.dispatch(assignment_id=assignment_id)
+
+        if (assignment.responsible_team_id is None):
+            raise AssignmentNotDispatched("Assignment is not dispatched")
+
+        if (assignment.responsible_agent_id is None):
+            raise AssignmentNotDispatched("Assignment is not dispatched")
+
+        if (assignment.primary_agent_id is None):
+            raise AssignmentNotDispatched("Assignment is not dispatched")
 
         event_data: TicketDispatchedEvent = TicketDispatchedEvent(
             ticket_id=ticket_id,

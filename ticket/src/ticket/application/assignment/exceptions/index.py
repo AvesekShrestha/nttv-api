@@ -24,3 +24,9 @@ class AssignmentNotAcknowledged(ApplicationException):
     def __init__(self, message: str, status=400):
         super().__init__(message, status)
 
+class AssignmentNotDispatched(ApplicationException) : 
+    code: str = "ASSIGNMENT_NOT_DISPATCHED"
+
+    def __init__(self, message: str, status=400):
+        super().__init__(message, status)
+
