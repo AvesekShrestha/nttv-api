@@ -2,11 +2,13 @@ from datetime import date
 
 import httpx
 
+from pydantic import PrivateAttr
 from sqlalchemy.ext.asyncio import AsyncSession
 from dependency_injector import containers, providers
 
 from ticket.application.ticket.ticket_service import TicketService
 from ticket.application.assignment.assignment_service import AssignmentService
+from ticket.application.comment.comment_service import TicketCommentService
 
 from ticket.config import settings
 
@@ -16,6 +18,7 @@ from ticket.infrastructure.persistence.sqlalchemy.unit_of_work import UnitOfWork
 from ticket.infrastructure.persistence.sqlalchemy.repositories.ticket_repository import TicketRepository
 from ticket.infrastructure.persistence.sqlalchemy.repositories.assignment_repository import AssignmentRepository
 from ticket.infrastructure.persistence.sqlalchemy.repositories.outbox_repository import OutboxRepository
+from ticket.infrastructure.persistence.sqlalchemy.repositories.ticket_comment_repository import TicketCommentRepository
 from ticket.infrastructure.persistence.sqlalchemy.repositories.processed_event_repository import ProcessedEventRepository
 from ticket.infrastructure.persistence.sqlalchemy.repositories.round_robin_repository import RoundRobinRepository
 from ticket.infrastructure.identity.date_time_provider import DateTimeProvider
@@ -81,6 +84,11 @@ class Container(containers.DeclarativeContainer):
         session=session
     )
 
+    comment_repository = providers.Factory(
+        TicketCommentRepository,
+        session=session
+    )
+
     ticket_service = providers.Factory(
         TicketService,
         id_generator = id_generator,
@@ -103,6 +111,11 @@ class Container(containers.DeclarativeContainer):
         id_generator=id_generator,
         datetime_provider=datetime_provider,
         unit_of_work=unit_of_work
+    )
+
+    comment_service = providers.Factory(
+        TicketCommentService,
+        ticket_comment_repository=comment_repository
     )
 
     dispatcher = providers.Factory(

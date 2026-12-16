@@ -113,9 +113,9 @@ class Assignment(Base):
         lazy="selectin",
     )
 
-#     comments: Mapped[list["TicketComment"]] = relationship(
-#     back_populates="assignment",
-#     cascade="all, delete-orphan",
-#     lazy="selectin",
-#     order_by="TicketComment.created_at",
-# )
+    comments: Mapped[list["TicketComment"]] = relationship(
+    back_populates="assignment",
+    cascade="all, delete-orphan",
+    lazy="selectin",
+    order_by="TicketComment.created_at",
+)
