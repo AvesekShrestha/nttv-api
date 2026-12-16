@@ -90,3 +90,10 @@ class Ticket(Base):
         lazy="selectin",
         order_by="TicketActivity.created_at",
     )
+
+    comments: Mapped[list["TicketComment"]] = relationship(
+        back_populates="ticket",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+        order_by="TicketComment.created_at",
+    )
