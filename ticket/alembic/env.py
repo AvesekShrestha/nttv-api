@@ -17,6 +17,7 @@ from ticket.infrastructure.persistence.sqlalchemy.models.assignment_agent_recipi
 from ticket.infrastructure.persistence.sqlalchemy.models.outbox_model import OutboxEventModel
 from ticket.infrastructure.persistence.sqlalchemy.models.processed_event_model import ProcessedEvent
 from ticket.infrastructure.persistence.sqlalchemy.models.round_robin_model import RoundRobinModel
+from ticket.infrastructure.persistence.sqlalchemy.models.ticket_comment_model import TicketComment
 
 
 config = context.config
