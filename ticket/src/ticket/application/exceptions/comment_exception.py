@@ -5,3 +5,11 @@ class TicketCommentNotFound(ApplicationException) :
 
     def __init__(self, message: str, status=404):
         super().__init__(message, status)
+
+
+class InvalidComment(ApplicationException) : 
+    code: str = "INVALID_COMMENT"
+
+    def __init__(self, message: str, status=400):
+        super().__init__(message, status)
+

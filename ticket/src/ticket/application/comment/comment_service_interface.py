@@ -14,7 +14,6 @@ class ITicketCommentService(ABC):
     async def create(
         self,
         ticket_id: str,
-        assignment_id: str,
         created_by: str,
         payload: TicketCommentCreateDTO,
     ) -> TicketCommentResponseDTO:
@@ -34,9 +33,3 @@ class ITicketCommentService(ABC):
     ) -> list[TicketCommentResponseDTO]:
         pass
 
-    @abstractmethod
-    async def get_by_assignment_id(
-        self,
-        assignment_id: str,
-    ) -> list[TicketCommentResponseDTO]:
-        pass

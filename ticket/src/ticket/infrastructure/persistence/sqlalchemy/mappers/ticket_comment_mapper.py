@@ -16,7 +16,6 @@ class TicketCommentMapper:
         return TicketCommentAggregate.create(
             id=model.id,
             ticket_id=model.ticket_id,
-            assignment_id=model.assignment_id,
             created_by=model.created_by,
             content=model.content,
             created_at=model.created_at,
@@ -30,7 +29,6 @@ class TicketCommentMapper:
         return TicketComment(
             id=aggregate.id,
             ticket_id=aggregate.ticket_id,
-            assignment_id=aggregate.assignment_id,
             created_by=aggregate.created_by,
             content=aggregate.content,
             created_at=aggregate.created_at,

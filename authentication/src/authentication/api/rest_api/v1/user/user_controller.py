@@ -79,7 +79,7 @@ async def update(user_id : str, payload : UserUpdateDTO, session : AsyncSession 
     result = await user_service.update(payload=payload,user_id=user_id)
     return result
 
-@router.patch("/{user_id}", response_model=UserResponseDTO)
+@router.patch("/{user_id}/change-password", response_model=UserResponseDTO)
 async def change_password(user_id : str, payload : ChangePasswordDTO, session : AsyncSession = Depends(get_session), user : JWTPayload = Depends(get_current_user)) : 
 
     if user.sub != user_id : 

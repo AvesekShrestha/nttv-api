@@ -6,4 +6,10 @@ class TicketNotFound(ApplicationException) :
     def __init__(self, message: str, status=404):
         super().__init__(message, status)
 
+class TicketAlreadyResolved(ApplicationException) : 
+    code: str = "TICKET_ALREADY_RESOLVED"
+
+    def __init__(self, message: str, status=400):
+        super().__init__(message, status)
+
 

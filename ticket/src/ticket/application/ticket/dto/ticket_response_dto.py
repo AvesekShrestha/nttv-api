@@ -2,7 +2,10 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ticket.application.ticket.dto.activity_response_dto import TicketActivityResponseDTO
+from ticket.application.ticket.dto.activity_response_dto import (
+    TicketActivityResponseDTO,
+)
+from ticket.application.ticket.dto.ticket_create_dto import TicketLocationDTO
 
 
 class TicketResponseDTO(BaseModel):
@@ -17,11 +20,15 @@ class TicketResponseDTO(BaseModel):
     created_by: str
 
     current_assignment_id: str | None = None
-
     attachment_url: str | None = None
 
-    activities: list[TicketActivityResponseDTO] = Field(default_factory=list)
+    location: TicketLocationDTO | None = None
+
+    activities: list[TicketActivityResponseDTO] = Field(
+        default_factory=list
+    )
 
     created_at: datetime | None = None
     updated_at: datetime | None = None
     resolved_at: datetime | None = None
+

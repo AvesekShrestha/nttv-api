@@ -108,6 +108,7 @@ class TicketService(ITicketService):
             category_id=payload.category_id,
             created_by=user_id,
             attachment_url=attachment_url,
+            location=payload.location
         )
 
         ticket_activity_id = self.id_generator.generate_ticket_activities_id()
@@ -306,6 +307,7 @@ class TicketService(ITicketService):
             id=aggregate.id,
             title=aggregate.title,
             description=aggregate.description,
+            location=aggregate.location,
             priority=aggregate.priority.value,
             status=aggregate.status.value,
             category_id=aggregate.category_id,

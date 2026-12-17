@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
+from ticket.application.ticket.dto.ticket_create_dto import TicketLocationDTO
 from ticket.domain.assignment.exceptions.assignment_exception import (
     InitialAssignmentNotFound,
 )
@@ -22,6 +23,7 @@ class TicketAggregrate(AggregrateRoot[str]):
     _status: TicketStatus = TicketStatus.NEW
     _current_assignment_id: str | None = None
     _attachment_url: str | None = None
+    _location: TicketLocationDTO | None = None
 
     _activities: list[TicketActivityEntity] = field(default_factory=list)
     _created_at: datetime | None = None
@@ -63,6 +65,10 @@ class TicketAggregrate(AggregrateRoot[str]):
         return self._attachment_url
 
     @property
+    def location(self) -> TicketLocationDTO | None:
+        return self._location
+
+    @property
     def activities(self) -> list[TicketActivityEntity]:
         return self._activities.copy()
 
@@ -89,6 +95,7 @@ class TicketAggregrate(AggregrateRoot[str]):
         created_by: str,
         priority: TicketPriority = TicketPriority.MEDIUM,
         attachment_url: str | None = None,
+        location: TicketLocationDTO | None = None,
     ) -> "TicketAggregrate":
 
         now = datetime.now(timezone.utc)
@@ -102,6 +109,7 @@ class TicketAggregrate(AggregrateRoot[str]):
             _priority=priority,
             _status=TicketStatus.NEW,
             _attachment_url=attachment_url,
+            _location=location.copy() if location else None,
             _created_at=now,
             _updated_at=now,
         )
@@ -163,6 +171,13 @@ class TicketAggregrate(AggregrateRoot[str]):
         self._attachment_url = attachment_url
         self._touch()
 
+    def change_location(
+        self,
+        location: TicketLocationDTO | None,
+    ) -> None:
+        self._location = location.copy() if location else None
+        self._touch()
+
     def mark_resolved(self, resolved_at: datetime) -> None:
         self._status = TicketStatus.RESOLVED
         self._resolved_at = resolved_at
@@ -213,3 +228,4 @@ class TicketAggregrate(AggregrateRoot[str]):
 
     def _touch(self) -> None:
         self._updated_at = datetime.now(timezone.utc)
+

@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from sqlalchemy import (
     DateTime,
     Enum,
@@ -5,8 +7,8 @@ from sqlalchemy import (
     String,
     Text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from datetime import datetime, timezone
 
 from ticket.infrastructure.persistence.sqlalchemy.database import Base
 
@@ -34,6 +36,11 @@ class Ticket(Base):
 
     attachment_url: Mapped[str | None] = mapped_column(
         String(1024),
+        nullable=True,
+    )
+
+    location: Mapped[dict[str, float] | None] = mapped_column(
+        JSONB,
         nullable=True,
     )
 
@@ -97,3 +104,4 @@ class Ticket(Base):
         lazy="selectin",
         order_by="TicketComment.created_at",
     )
+

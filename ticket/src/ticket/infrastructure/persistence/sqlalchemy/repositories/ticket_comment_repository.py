@@ -82,7 +82,6 @@ class TicketCommentRepository(ITicketCommentRepository):
 
         statement = (
             select(TicketComment)
-            .where(TicketComment.assignment_id == assignment_id)
             .order_by(TicketComment.created_at.asc())
         )
 

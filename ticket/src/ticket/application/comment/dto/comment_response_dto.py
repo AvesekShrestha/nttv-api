@@ -8,7 +8,6 @@ class TicketCommentResponseDTO(BaseModel):
 
     id: str
     ticket_id: str
-    assignment_id: str
     created_by: str
     content: str
     created_at: datetime | None

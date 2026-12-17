@@ -29,4 +29,3 @@ class AssignmentNotDispatched(ApplicationException) :
 
     def __init__(self, message: str, status=400):
         super().__init__(message, status)
-

@@ -115,7 +115,11 @@ class Container(containers.DeclarativeContainer):
 
     comment_service = providers.Factory(
         TicketCommentService,
-        ticket_comment_repository=comment_repository
+        ticket_comment_repository=comment_repository,
+        ticket_repository=ticket_repository,
+        assignment_repository=assignment_repository,
+        id_generator=id_generator,
+        unit_of_work=unit_of_work
     )
 
     dispatcher = providers.Factory(

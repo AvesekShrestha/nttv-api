@@ -26,13 +26,6 @@ class TicketComment(Base):
         index=True,
     )
 
-    assignment_id: Mapped[str] = mapped_column(
-        String(30),
-        ForeignKey("assignments.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
-
     created_by: Mapped[str] = mapped_column(
         String(30),
         nullable=False,
@@ -55,6 +48,3 @@ class TicketComment(Base):
         back_populates="comments",
     )
 
-    assignment: Mapped["Assignment"] = relationship(
-        back_populates="comments",
-    )

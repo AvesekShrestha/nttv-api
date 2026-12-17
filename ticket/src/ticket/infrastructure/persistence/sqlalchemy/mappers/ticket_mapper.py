@@ -1,3 +1,7 @@
+from ticket.application.ticket.dto.ticket_create_dto import (
+    TicketLocationDTO,
+)
+
 from ticket.domain.ticket.ticket_aggregate import TicketAggregrate
 from ticket.domain.ticket.ticket_priority import TicketPriority
 from ticket.domain.ticket.ticket_status import TicketStatus
@@ -23,6 +27,14 @@ class TicketMapper:
             category_id=aggregate.category_id,
             created_by=aggregate.created_by,
             attachment_url=aggregate.attachment_url,
+
+            # Pydantic model -> JSON-compatible dictionary
+            location=(
+                aggregate.location.model_dump(mode="json")
+                if aggregate.location
+                else None
+            ),
+
             created_at=aggregate.created_at,
             updated_at=aggregate.updated_at,
             resolved_at=aggregate.resolved_at,
@@ -46,6 +58,14 @@ class TicketMapper:
             _status=TicketStatus.from_string(model.status),
             _current_assignment_id=model.current_assignment_id,
             _attachment_url=model.attachment_url,
+
+            # JSONB dictionary -> Pydantic model
+            _location=(
+                TicketLocationDTO.model_validate(model.location)
+                if model.location
+                else None
+            ),
+
             _activities=[
                 TicketActivityMapper.to_domain(activity)
                 for activity in model.activities
@@ -68,8 +88,17 @@ class TicketMapper:
             _status=TicketStatus.from_string(model.status),
             _current_assignment_id=model.current_assignment_id,
             _attachment_url=model.attachment_url,
+
+            # JSONB dictionary -> Pydantic model
+            _location=(
+                TicketLocationDTO.model_validate(model.location)
+                if model.location
+                else None
+            ),
+
             _activities=[],
             _created_at=model.created_at,
             _updated_at=model.updated_at,
             _resolved_at=model.resolved_at,
         )
+
