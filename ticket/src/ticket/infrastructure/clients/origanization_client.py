@@ -4,6 +4,7 @@ from ticket.application.assignment.dto.team_data_dto import (
     TeamDetailResponseDTO,
     PaginatedResponseDTO,
 )
+from ticket.application.assignment.dto.user_response_dto import UserResponseDTO
 from ticket.application.exceptions.organization_service_exceptions import (
     OrganizationServiceException,
 )
@@ -90,5 +91,24 @@ class OrganizationClient(IOrganizationClient):
         except httpx.RequestError as exc:
             raise OrganizationServiceException(
                 message="Unable to communicate with Organization service",
+                status=503,
+            ) from exc
+
+    async def get_user_by_id(self, user_id: str) -> UserResponseDTO:
+        try:
+            response = await self.http_client.get(
+                f"/api/v1/user/{user_id}",
+            )
+
+            response.raise_for_status()
+
+            return UserResponseDTO.model_validate(response.json())
+
+        except httpx.HTTPStatusError as exc:
+            self._handle_http_error(exc)
+
+        except httpx.RequestError as exc:
+            raise OrganizationServiceException(
+                message="Unable to communicate with Authentication service",
                 status=503,
             ) from exc

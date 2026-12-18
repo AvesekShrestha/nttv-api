@@ -9,5 +9,6 @@ class UserResponseDTO:
     role: str
     level: str | None
     is_active: bool
+    is_available : bool
     created_at: datetime | None
     updated_at: datetime | None 

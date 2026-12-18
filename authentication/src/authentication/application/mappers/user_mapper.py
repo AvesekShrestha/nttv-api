@@ -13,6 +13,7 @@ class UserMapper:
             role=aggregate.role.value,
             level=aggregate.level.value if aggregate.level else None,
             is_active=aggregate.is_active,
+            is_available=aggregate.is_available,
             created_at=aggregate.created_at,
             updated_at=aggregate.updated_at
         )

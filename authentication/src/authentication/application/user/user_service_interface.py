@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 
+from authentication.application.dto.change_availability_dto import ChangeAvailabilityDTO
 from authentication.application.dto.change_password_dto import ChangePasswordDTO
 from authentication.application.dto.create_staff_dto import CreateStaffDTO
 from authentication.application.dto.user_query_dto import UserQueryDTO
@@ -30,4 +31,8 @@ class IUserService(ABC) :
 
     @abstractmethod
     async def change_password(self, payload : ChangePasswordDTO, user_id : str) -> UserResponseDTO :
+        pass
+
+    @abstractmethod
+    async def change_availability(self, payload : ChangeAvailabilityDTO, user_id : str) -> UserResponseDTO : 
         pass

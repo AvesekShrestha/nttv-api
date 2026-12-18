@@ -16,6 +16,7 @@ class UserMapper:
             _role=UserRole.from_string(model.role),
             _level=Level.from_string(model.level) if model.level else None,
             _is_active=model.is_active,
+            _is_available=model.is_available,
             _created_at=model.created_at,
             _updated_at=model.updated_at,
         )
@@ -30,6 +31,7 @@ class UserMapper:
             role=aggregate.role.value,
             level=aggregate.level.value if aggregate.level else None,
             is_active=aggregate.is_active,
+            is_available=aggregate.is_available,
             created_at=aggregate.created_at,
             updated_at=aggregate.updated_at,
         )

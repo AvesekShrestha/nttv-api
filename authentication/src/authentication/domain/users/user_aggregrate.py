@@ -14,6 +14,7 @@ class UserAggregrate(AggregrateRoot[str]):
     _level: Level | None = None
     _role: UserRole = UserRole.CUSTOMER
     _is_active: bool = False
+    _is_available: bool = True
     _created_at: datetime | None = None
     _updated_at: datetime | None = None
 
@@ -40,6 +41,11 @@ class UserAggregrate(AggregrateRoot[str]):
     @property
     def is_active(self) -> bool:
         return self._is_active
+    
+    @property
+    def is_available(self) -> bool:
+        return self._is_available
+
 
     @property
     def created_at(self) -> datetime | None:
@@ -87,3 +93,5 @@ class UserAggregrate(AggregrateRoot[str]):
     def change_activation(self, activation: bool) -> None:
         self._is_active = activation
 
+    def change_availability(self, available : bool) -> None : 
+        self._is_available = available

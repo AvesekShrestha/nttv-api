@@ -7,7 +7,6 @@ from authentication.infrastructure.persistence.sqlalchemy.database import Base
 from authentication.domain.users.user_role import UserRole
 
 
-
 class User(Base):
     __tablename__ = "users"
 
@@ -43,6 +42,12 @@ class User(Base):
         String(2),
         nullable=True,
         default=None
+    )
+
+    is_available: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
     )
 
     is_active: Mapped[bool] = mapped_column(

@@ -1,6 +1,7 @@
 from sqlalchemy import update
 from sqlalchemy.sql.functions import mode
 
+from authentication.application.dto.change_availability_dto import ChangeAvailabilityDTO
 from authentication.application.dto.change_password_dto import ChangePasswordDTO
 from authentication.application.dto.user_query_dto import UserQueryDTO
 from authentication.application.dto.user_response_dto import UserResponseDTO
@@ -20,6 +21,7 @@ from authentication.application.exceptions.user_exception import UserNotFound, U
 from authentication.domain.otp.otp_aggregate import OTPAggregate
 from authentication.domain.outbox.entity.outbox_event import OutboxEvent
 from authentication.domain.users.user_aggregrate import UserAggregrate
+from authentication.infrastructure.persistence.sqlalchemy.models.user_model import User
 from authentication.infrastructure.persistence.sqlalchemy.repositories.user_respository import IUserRepository
 from authentication.infrastructure.identity.id_generator import IIdGenerator
 from authentication.infrastructure.identity.hasher import IHasher
@@ -164,6 +166,19 @@ class UserService(IUserService):
 
         return self._to_response(aggregate=user)
 
+    async def change_availability(self, payload: ChangeAvailabilityDTO, user_id : str) -> UserResponseDTO:
+
+        user = await self.user_repository.get_by_id(user_id=user_id)
+        if user is None :
+            raise UserNotFound("Can't change another user's availability")
+
+        user.change_availability(payload.available)
+
+        await self.user_repository.update(aggregate=user)
+        await self.unit_of_work.commit()
+
+        return self._to_response(user)
+
     def _to_response(self, aggregate : UserAggregrate) -> UserResponseDTO : 
         return UserResponseDTO(
             id=aggregate.id,
@@ -172,6 +187,7 @@ class UserService(IUserService):
             role=aggregate.role,
             level=aggregate.level,
             is_active=aggregate.is_active,
+            is_available=aggregate.is_available,
             created_at=aggregate.created_at,
             updated_at=aggregate.updated_at
         )

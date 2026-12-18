@@ -1,5 +1,6 @@
 from datetime import timedelta
 from logging import lastResort
+import asyncio
 
 from sqlalchemy.orm.attributes import _unregister_attribute
 
@@ -340,43 +341,71 @@ class AssignmentService(IAssignmentService):
             category_id=ticket.category_id
         )
 
-        eligible_teams = [
-            team
-            for team in teams
-            if team.is_active and any(member.is_active for member in team.members)
-        ]
+        eligible_teams = []
+
+        # Fetch user details and filter eligible team members
+        for team in teams:
+            if not team.is_active:
+                continue
+
+            active_members = [
+                member for member in team.members
+                if member.is_active
+            ]
+
+            if not active_members:
+                continue
+
+            user_details = await asyncio.gather(
+                *[
+                    self.organization_client.get_user_by_id(
+                        user_id=member.user_id
+                    )
+                    for member in active_members
+                ]
+            )
+
+            eligible_members = [
+                member
+                for member, user in zip(active_members, user_details)
+                if user.is_active and user.is_available
+            ]
+
+            if eligible_members:
+                eligible_teams.append(
+                    (team, eligible_members)
+                )
 
         if not eligible_teams:
-            raise TeamNotFound("No eligible teams found")
+            raise TeamNotFound("No eligible teams or available agents found")
 
+        # Select team using round-robin
         selected_team_id = await self._select_next(
             scope_type=RoundRobinScope.TEAM,
             scope_id=ticket.category_id,
-            candidates=[team.id for team in eligible_teams],
+            candidates=[
+                team.id for team, _ in eligible_teams
+            ],
         )
 
-        print(selected_team_id) 
-        selected_team = next(
-            team for team in eligible_teams if team.id == selected_team_id
+        selected_team, eligible_members = next(
+            (team, members)
+            for team, members in eligible_teams
+            if team.id == selected_team_id
         )
 
-        print(selected_team.id)
-
-        eligible_members = [
-            member for member in selected_team.members if member.is_active
-        ]
-
-        if not eligible_members:
-            raise AgentNotFound("No eligible agents found in selected team")
-
+        # Select available agent using round-robin
         primary_agent_id = await self._select_next(
             scope_type=RoundRobinScope.AGENT,
             scope_id=selected_team_id,
-            candidates=[member.user_id for member in eligible_members],
+            candidates=[
+                member.user_id for member in eligible_members
+            ],
         )
 
         now = self.datetime_provider.now()
         assignment_id = self.id_generator.generate_ticket_assignment_id()
+
         assignment = AssignmentAggregate.create(
             id=assignment_id,
             ticket_id=ticket.id,
@@ -395,6 +424,7 @@ class AssignmentService(IAssignmentService):
         )
 
         team_recipient_id = self.id_generator.generate_team_recipient_id()
+
         team_recipient = TeamRecipientEntity.create(
             id=team_recipient_id,
             assignment_id=assignment_id,
@@ -422,7 +452,7 @@ class AssignmentService(IAssignmentService):
         await self.assignment_repository.add(aggregate=assignment)
 
         ticket.record_activity(
-            activity_id=(self.id_generator.generate_ticket_activities_id()),
+            activity_id=self.id_generator.generate_ticket_activities_id(),
             activity_type=TicketActivityType.DISPATCHED,
             actor_id=None,
             created_at=now,
@@ -430,23 +460,23 @@ class AssignmentService(IAssignmentService):
 
         ticket.dispatch(assignment_id=assignment_id)
 
-        if (assignment.responsible_team_id is None):
+        if (
+            assignment.responsible_team_id is None
+            or assignment.responsible_agent_id is None
+            or assignment.primary_agent_id is None
+        ):
             raise AssignmentNotDispatched("Assignment is not dispatched")
 
-        if (assignment.responsible_agent_id is None):
-            raise AssignmentNotDispatched("Assignment is not dispatched")
-
-        if (assignment.primary_agent_id is None):
-            raise AssignmentNotDispatched("Assignment is not dispatched")
-
-        event_data: TicketDispatchedEvent = TicketDispatchedEvent(
+        event_data = TicketDispatchedEvent(
             ticket_id=ticket_id,
             assignment_id=assignment_id,
             assignment_type=AssignmentType.DISPATCH,
             team_id=assignment.responsible_team_id,
             primary_agent_id=assignment.primary_agent_id,
             responsible_agent_id=assignment.responsible_agent_id,
-            eligible_agent_ids=[agent.agent_id for agent in agent_recipients],
+            eligible_agent_ids=[
+                agent.agent_id for agent in agent_recipients
+            ],
         )
 
         event = OutboxEvent.create(
