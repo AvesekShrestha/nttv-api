@@ -31,3 +31,15 @@ class TicketSummaryResponseDTO(BaseModel) :
     resolved_tickets: int
     unresolved_tickets: int
 
+
+class TicketMapPointDTO(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    ticket_id: str
+    latitude: float
+    longitude: float
+
+class TicketMapResponseDTO(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    points: list[TicketMapPointDTO]

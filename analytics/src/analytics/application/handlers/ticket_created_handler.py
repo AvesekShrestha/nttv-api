@@ -37,6 +37,7 @@ class TicketCreatedHandler(IEventHandler):
             ticket_id=payload.ticket_id,
             category_id=payload.category_id,
             created_by=payload.created_by,
+            location=payload.location,
             priority=payload.priority,
             current_status=TicketStatus.NEW.value,
             created_at=event.occurred_at,

@@ -1,12 +1,10 @@
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import (
-    DateTime,
-    Integer,
-    String,
-)
+from sqlalchemy import DateTime, String
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
+
 from analytics.infrastructure.persistence.sqlalchemy.database import Base
 
 
@@ -15,40 +13,45 @@ class TicketAnalyticsModel(Base):
 
     ticket_id: Mapped[str] = mapped_column(
         String(50),
-        primary_key=True
+        primary_key=True,
     )
 
     category_id: Mapped[str] = mapped_column(
         String(50),
-        nullable=False
+        nullable=False,
     )
 
     created_by: Mapped[str] = mapped_column(
         String(50),
-        nullable=False
+        nullable=False,
     )
 
     priority: Mapped[str] = mapped_column(
         String(20),
-        nullable=False
+        nullable=False,
     )
 
     current_status: Mapped[str] = mapped_column(
         String(30),
-        nullable=False
+        nullable=False,
+    )
+
+    location: Mapped[Optional[dict[str, float]]] = mapped_column(
+        JSONB,
+        nullable=True,
     )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        nullable=False
+        nullable=False,
     )
 
     resolved_at: Mapped[Optional[datetime]] = mapped_column(
         DateTime(timezone=True),
-        nullable=True
+        nullable=True,
     )
 
-    resolved_by : Mapped[Optional[str]] = mapped_column(
+    resolved_by: Mapped[Optional[str]] = mapped_column(
         String(50),
-        nullable=True
+        nullable=True,
     )

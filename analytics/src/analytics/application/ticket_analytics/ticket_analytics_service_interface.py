@@ -8,6 +8,7 @@ from analytics.application.ticket_analytics.dto.ticket_distribution_query_dto im
 )
 from analytics.application.ticket_analytics.dto.ticket_analytics_dto import (
     TicketAnalyticsDTO,
+    TicketMapResponseDTO,
     TicketSummaryResponseDTO,
     TicketDistributionResponseDTO,
 )
@@ -30,4 +31,8 @@ class ITicketAnalyticsService(ABC):
 
     @abstractmethod
     async def get_by_resolved_by(self, query : TicketAnalyticsQueryDTO) -> list[TicketAnalyticsDTO] : 
+        pass
+
+    @abstractmethod
+    async def get_ticket_locations(self,) -> TicketMapResponseDTO : 
         pass

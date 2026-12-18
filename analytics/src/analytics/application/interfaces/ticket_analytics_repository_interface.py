@@ -1,6 +1,6 @@
 from abc import abstractmethod, ABC
 
-from analytics.application.ticket_analytics.dto.ticket_analytics_dto import TicketAnalyticsDTO, TicketDistributionResponseDTO, TicketSummaryResponseDTO
+from analytics.application.ticket_analytics.dto.ticket_analytics_dto import TicketAnalyticsDTO, TicketDistributionResponseDTO, TicketSummaryResponseDTO, TicketMapResponseDTO
 from analytics.application.ticket_analytics.dto.ticket_analytics_query_dto import TicketAnalyticsQueryDTO
 from analytics.application.ticket_analytics.dto.ticket_distribution_query_dto import TicketDistributionQueryDTO
 from analytics.domain.ticket_analytics.entity.ticket_analytics_entity import TicketAnalyticsEntity
@@ -24,3 +24,8 @@ class ITicketAnalyticsRepository(ABC):
 
     @abstractmethod
     async def save(self, entity : TicketAnalyticsEntity) -> None: pass
+
+    @abstractmethod
+    async def get_ticket_locations(self) -> TicketMapResponseDTO:
+        pass
+

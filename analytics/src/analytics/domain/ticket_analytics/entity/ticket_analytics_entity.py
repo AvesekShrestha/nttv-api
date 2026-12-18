@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
+from analytics.domain.events.ticket_created_event import TicketLocationDTO
 from analytics.domain.shared.entity import Entity
 from analytics.domain.ticket_analytics.ticket_status import TicketStatus
 
@@ -15,6 +16,7 @@ class TicketAnalyticsEntity(Entity[str]):
         priority: str,
         current_status: str,
         created_at: datetime,
+        location: Optional[TicketLocationDTO] = None,
         resolved_at: Optional[datetime] = None,
         resolved_by: Optional[str] = None,
     ):
@@ -25,6 +27,7 @@ class TicketAnalyticsEntity(Entity[str]):
         self._priority = priority
         self._current_status = current_status
         self._created_at = created_at
+        self._location = location
         self._resolved_at = resolved_at
         self._resolved_by = resolved_by
 
@@ -36,6 +39,7 @@ class TicketAnalyticsEntity(Entity[str]):
         priority: str,
         current_status: str,
         created_at: datetime,
+        location: Optional[TicketLocationDTO] = None,
         resolved_at: Optional[datetime] = None,
         resolved_by: Optional[str] = None,
     ) -> "TicketAnalyticsEntity":
@@ -47,14 +51,14 @@ class TicketAnalyticsEntity(Entity[str]):
             priority=priority,
             current_status=current_status,
             created_at=created_at,
+            location=location,
             resolved_at=resolved_at,
             resolved_by=resolved_by,
         )
 
     @property
     def ticket_id(self) -> str:
-        return self._category_id
-
+        return self.id
 
     @property
     def category_id(self) -> str:
@@ -77,6 +81,10 @@ class TicketAnalyticsEntity(Entity[str]):
         return self._created_at
 
     @property
+    def location(self) -> Optional[TicketLocationDTO]:
+        return self._location
+
+    @property
     def resolved_at(self) -> Optional[datetime]:
         return self._resolved_at
 
@@ -84,10 +92,9 @@ class TicketAnalyticsEntity(Entity[str]):
     def resolved_by(self) -> Optional[str]:
         return self._resolved_by
 
-
     def update_status(self, status: TicketStatus) -> None:
         self._current_status = status.value
 
-    def mark_completed(self, at : datetime, by : str) -> None : 
+    def mark_completed(self, at: datetime, by: str) -> None:
         self._resolved_at = at
-        self._resolved_by=by
+        self._resolved_by = by

@@ -2,7 +2,7 @@ from sqlalchemy import Date, cast, func, select, case
 from datetime import datetime, time, timedelta, timezone
 
 from analytics.application.interfaces.ticket_analytics_repository_interface import ITicketAnalyticsRepository
-from analytics.application.ticket_analytics.dto.ticket_analytics_dto import TicketAnalyticsDTO, TicketDistributionDTO, TicketDistributionResponseDTO, TicketSummaryResponseDTO
+from analytics.application.ticket_analytics.dto.ticket_analytics_dto import TicketAnalyticsDTO, TicketDistributionDTO, TicketDistributionResponseDTO, TicketMapPointDTO, TicketMapResponseDTO, TicketSummaryResponseDTO
 from analytics.application.ticket_analytics.dto.ticket_analytics_query_dto import TicketAnalyticsQueryDTO
 from analytics.application.ticket_analytics.dto.ticket_distribution_query_dto import TicketDistributionQueryDTO
 from analytics.application.ticket_analytics.exceptions.ticket_not_found_exception import TicketNotFound
@@ -181,6 +181,34 @@ class TicketAnalyticsRepository(ITicketAnalyticsRepository):
 
         await self.session.merge(payload)
         await self.session.flush()
+
+    async def get_ticket_locations(self) -> TicketMapResponseDTO:
+
+        statement = (
+            select(
+                TicketAnalyticsModel.ticket_id,
+                TicketAnalyticsModel.location,
+            )
+            .where(TicketAnalyticsModel.location.is_not(None))
+        )
+
+        result = await self.session.execute(statement)
+
+        rows = result.all()
+
+        points = [
+            TicketMapPointDTO(
+                ticket_id=ticket_id,
+                latitude=location["latitude"],
+                longitude=location["longitude"],
+            )
+            for ticket_id, location in rows
+            if location
+            and "latitude" in location
+            and "longitude" in location
+        ]
+
+        return TicketMapResponseDTO(points=points)
 
     def _to_analytics_response(self, ticket : TicketAnalyticsModel) -> TicketAnalyticsDTO : 
         return TicketAnalyticsDTO(

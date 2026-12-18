@@ -16,6 +16,7 @@ from analytics.application.ticket_analytics.dto.ticket_distribution_query_dto im
 
 from analytics.application.ticket_analytics.dto.ticket_analytics_dto import (
     TicketAnalyticsDTO,
+    TicketMapResponseDTO,
     TicketSummaryResponseDTO,
     TicketDistributionResponseDTO,
 )
@@ -54,3 +55,11 @@ async def get_ticket_distribution(
     return await service.get_ticket_distribution(query)
 
 
+
+@router.get("/tickets/locations", response_model=TicketMapResponseDTO)
+async def get_ticket_locations(
+    session : AsyncSession = Depends(get_session),
+):
+    container.session.override(session)
+    service = container.ticket_analytics_service()
+    return await service.get_ticket_locations()

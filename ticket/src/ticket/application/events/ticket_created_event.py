@@ -1,5 +1,9 @@
+from typing import Optional
+
 from pydantic import BaseModel
-from typing import Literal
+
+from ticket.application.ticket.dto.ticket_create_dto import TicketLocationDTO
+
 
 
 class TicketCreatedEvent(BaseModel):
@@ -7,3 +11,4 @@ class TicketCreatedEvent(BaseModel):
     category_id: str
     priority: str
     created_by: str
+    location: Optional[TicketLocationDTO] = None

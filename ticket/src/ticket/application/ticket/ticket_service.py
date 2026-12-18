@@ -3,7 +3,7 @@ from fastapi import UploadFile
 from ticket.application.assignment.exceptions.index import AssignmentNotAcknowledged
 from ticket.application.events.ticket_acknowledge_event import TicketAcknowledgedEvent
 from ticket.application.events.ticket_completed_event import TicketCompletedEvent
-from ticket.application.events.ticket_created_event import TicketCreatedEvent
+from ticket.application.events.ticket_created_event import TicketCreatedEvent, TicketLocationDTO
 from ticket.application.shared.file_storage_interface import IFileStorage
 from ticket.application.shared.pagination_response_dto import PaginatedResponse
 from ticket.application.ticket.dto.activity_response_dto import TicketActivityResponseDTO
@@ -127,6 +127,7 @@ class TicketService(ITicketService):
             category_id=payload.category_id,
             priority=payload.priority,
             created_by=user_id,
+            location=payload.location
         )
 
         event = OutboxEvent.create(

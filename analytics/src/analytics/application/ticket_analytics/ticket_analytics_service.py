@@ -9,6 +9,7 @@ from analytics.application.ticket_analytics.dto.ticket_distribution_query_dto im
 )
 from analytics.application.ticket_analytics.dto.ticket_analytics_dto import (
     TicketAnalyticsDTO,
+    TicketMapResponseDTO,
     TicketSummaryResponseDTO,
     TicketDistributionResponseDTO,
 )
@@ -50,3 +51,6 @@ class TicketAnalyticsService(ITicketAnalyticsService):
         return await self._ticket_analytics_repository.get_by_resolved_by(
             query
         )
+
+    async def get_ticket_locations(self) -> TicketMapResponseDTO:
+        return await self._ticket_analytics_repository.get_ticket_locations()
