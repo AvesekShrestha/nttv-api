@@ -1,7 +1,8 @@
-from sqlalchemy import delete, select, func, or_, asc, desc
+from sqlalchemy import delete, select, func, or_, asc, desc, case
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from authentication.application.dto.category_query_dto import CategoryQueryDTO
+from authentication.application.dto.category_summary_dto import CategorySummary
 from authentication.application.interfaces.category_repository_interface import ICategoryRepository
 from authentication.application.shared.pagination_response import PaginatedResponse
 from authentication.domain.category.category_aggregrate import CategoryAggregrate
@@ -132,3 +133,31 @@ class CategoryRepository(ICategoryRepository):
 
         await self.session.execute(stmt)
         await self.session.flush()
+
+    async def get_summary(self) -> CategorySummary:
+
+        stmt = select(
+            func.count(Category.id).label("total_category"),
+
+            func.count(
+                case(
+                    (Category.is_active.is_(False), 1)
+                )
+            ).label("inactive_category"),
+
+            func.count(
+                case(
+                    (Category.is_active.is_(True), 1)
+                )
+            ).label("active_category"),
+        )
+
+        result = await self.session.execute(stmt)
+
+        row = result.one()
+
+        return CategorySummary(
+            total_category=row.total_category,
+            inactive_category=row.inactive_category,
+            active_category=row.active_category,
+        )

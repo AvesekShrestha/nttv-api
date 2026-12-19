@@ -182,6 +182,21 @@ class TicketEscalatedHandler(IEventHandler):
 
         await self._agent_score_repository.save(score)
 
+        # update ticket count for all agent recipient 
+        for agent_id in payload.new_agent_ids : 
+            await self._update_ticket_count(
+                dimension_type="AGENT",
+                dimension_id=agent_id
+            )
+
+        # update ticket count for all team recipient 
+        for team_id in payload.new_team_ids : 
+            await self._update_ticket_count(
+                dimension_type="TEAM",
+                dimension_id=team_id
+            )
+
+
     async def _update_performance_metric(
         self,
         dimension_type: str,
@@ -205,3 +220,28 @@ class TicketEscalatedHandler(IEventHandler):
         metric.record_ticket_escalated()
 
         await self._performance_metric_repository.save(metric)
+
+    async def _update_ticket_count(
+        self,
+        dimension_type: str,
+        dimension_id: str,
+    ) -> None:
+
+        metric = (
+            await self._performance_metric_repository.get_by_dimension(
+                dimension_type=dimension_type,
+                dimension_id=dimension_id,
+            )
+        )
+
+        if metric is None:
+            metric = PerformanceMetricEntity.create(
+                metric_id=self._id_generator.generate_random_id(),
+                dimension_type=dimension_type,
+                dimension_id=dimension_id,
+            )
+
+        metric.record_ticket_received()
+        await self._performance_metric_repository.save(metric)
+
+

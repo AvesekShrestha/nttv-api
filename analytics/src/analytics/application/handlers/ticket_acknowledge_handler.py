@@ -1,5 +1,3 @@
-
-
 from pydantic import ValidationError
 
 from analytics.application.assignment_analytics.exceptions.assignement_not_found_exception import (
@@ -211,7 +209,6 @@ class TicketAcknowledgedHandler(IEventHandler):
             )
 
         metric.record_ticket_acknowledged()
-        metric.record_ticket_received()
 
         await self._performance_metric_repository.save(metric)
 

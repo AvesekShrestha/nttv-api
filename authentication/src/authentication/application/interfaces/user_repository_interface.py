@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 
+from authentication.application.dto.user_summary_dto import UserSummary
 from authentication.domain.users.user_aggregrate import UserAggregrate
 
 from authentication.application.dto.user_query_dto import UserQueryDTO
@@ -24,3 +25,6 @@ class IUserRepository:
 
     @abstractmethod
     async def delete(self, user_id : str) -> None: pass
+
+    @abstractmethod
+    async def get_summary(self) -> UserSummary : pass

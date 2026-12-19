@@ -5,6 +5,7 @@ from authentication.application.dto.change_password_dto import ChangePasswordDTO
 from authentication.application.dto.create_staff_dto import CreateStaffDTO
 from authentication.application.dto.user_query_dto import UserQueryDTO
 from authentication.application.dto.user_response_dto import UserResponseDTO
+from authentication.application.dto.user_summary_dto import UserSummary
 from authentication.application.dto.user_update_dto import UserUpdateDTO
 from authentication.application.shared.pagination_response import PaginatedResponse
 
@@ -35,4 +36,8 @@ class IUserService(ABC) :
 
     @abstractmethod
     async def change_availability(self, payload : ChangeAvailabilityDTO, user_id : str) -> UserResponseDTO : 
+        pass
+
+    @abstractmethod
+    async def get_summary(self) -> UserSummary : 
         pass

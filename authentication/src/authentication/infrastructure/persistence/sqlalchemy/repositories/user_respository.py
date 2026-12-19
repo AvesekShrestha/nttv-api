@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import delete, select, func, or_, asc, desc
+from sqlalchemy import delete, select, func, or_, asc, desc, case
 
+from authentication.application.dto.user_summary_dto import UserSummary
 from authentication.application.shared.pagination_response import PaginatedResponse
 from authentication.domain.users.user_role import UserRole
 from authentication.domain.users.user_aggregrate import UserAggregrate
@@ -150,3 +151,38 @@ class UserRepository(IUserRepository):
         stmt = delete(User).where(User.id == user_id)
         await self.session.execute(stmt)
         await self.session.flush()
+
+    async def get_summary(self) -> UserSummary:
+
+        stmt = select(
+            func.count(User.id).label("total_user"),
+
+            func.count(
+                case(
+                    (User.role == UserRole.ADMIN.value, 1)
+                )
+            ).label("total_admin"),
+
+            func.count(
+                case(
+                    (User.role == UserRole.AGENT.value, 1)
+                )
+            ).label("total_agent"),
+
+            func.count(
+                case(
+                    (User.role == UserRole.CUSTOMER.value, 1)
+                )
+            ).label("total_customer"),
+        )
+
+        result = await self.session.execute(stmt)
+
+        row = result.one()
+
+        return UserSummary(
+            total_user=row.total_user,
+            total_admin=row.total_admin,
+            total_agent=row.total_agent,
+            total_customer=row.total_customer,
+        )

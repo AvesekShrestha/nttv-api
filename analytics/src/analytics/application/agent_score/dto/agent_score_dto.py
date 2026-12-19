@@ -63,6 +63,7 @@ class ActivityScoreBreakdownDTO(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
+    ticket_id : str
     activity_type: str
     total_points: int
     occurred_at : datetime

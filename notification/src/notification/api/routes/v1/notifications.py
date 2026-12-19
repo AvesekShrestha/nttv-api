@@ -14,6 +14,8 @@ from notification.application.notification.dto.notification_response_dto import 
 from notification.application.notification.notification_service_interface import (
     INotificationService,
 )
+from notification.application.shared.jwt_payload import JWTPayload
+from notification.api.dependencies.authentication import get_current_user
 
 router = APIRouter()
 
@@ -65,9 +67,22 @@ async def get_notification_by_id(
 async def mark_notification_as_read(
     notification_id: str,
     session: AsyncSession = Depends(get_session),
+    _ : JWTPayload = Depends(get_current_user)
 ):
+
     service = get_notification_service(session)
 
     return await service.mark_as_read(
         notification_id=notification_id,
     )
+
+@router.patch(
+    "/read-all",
+)
+async def read_all(
+    session: AsyncSession = Depends(get_session),
+    user : JWTPayload = Depends(get_current_user)
+):
+    service = get_notification_service(session)
+
+    return await service.read_all(user_id= user.sub)

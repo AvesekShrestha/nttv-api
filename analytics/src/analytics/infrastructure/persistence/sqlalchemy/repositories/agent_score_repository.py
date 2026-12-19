@@ -79,6 +79,7 @@ class AgentScoreRepository(IAgentScoreRepository):
     ) -> AgentScoreHistoryDTO:
 
         statement = select(
+            AgentScoreModel.ticket_id,
             AgentScoreModel.activity_type,
             AgentScoreModel.occurred_at,
             func.coalesce(
@@ -102,6 +103,7 @@ class AgentScoreRepository(IAgentScoreRepository):
             )
 
         statement = statement.group_by(
+            AgentScoreModel.ticket_id,
             AgentScoreModel.activity_type,
             AgentScoreModel.occurred_at,
         ).order_by(
@@ -113,6 +115,7 @@ class AgentScoreRepository(IAgentScoreRepository):
 
         activity_breakdown = [
             ActivityScoreBreakdownDTO(
+                ticket_id=row.ticket_id,
                 activity_type=row.activity_type,
                 total_points=row.total_points,
                 occurred_at=row.occurred_at,
@@ -143,10 +146,14 @@ class AgentScoreRepository(IAgentScoreRepository):
     ) -> list[AgentScoreHistoryDTO]:
 
         statement = select(
+            AgentScoreModel.ticket_id,
             AgentScoreModel.agent_id,
             AgentScoreModel.activity_type,
             AgentScoreModel.occurred_at,
-            func.sum(AgentScoreModel.points).label("total_points"),
+            func.coalesce(
+                func.sum(AgentScoreModel.points),
+                0,
+            ).label("total_points"),
         ).where(
             AgentScoreModel.agent_id.is_not(None)
         )
@@ -165,6 +172,7 @@ class AgentScoreRepository(IAgentScoreRepository):
 
         statement = statement.group_by(
             AgentScoreModel.agent_id,
+            AgentScoreModel.ticket_id,
             AgentScoreModel.activity_type,
             AgentScoreModel.occurred_at,
         ).order_by(
@@ -180,6 +188,7 @@ class AgentScoreRepository(IAgentScoreRepository):
         for row in rows:
             histories.setdefault(row.agent_id, []).append(
                 ActivityScoreBreakdownDTO(
+                    ticket_id=row.ticket_id,
                     activity_type=row.activity_type,
                     total_points=row.total_points,
                     occurred_at=row.occurred_at,

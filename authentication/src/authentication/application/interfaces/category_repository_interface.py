@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 
 
+from authentication.application.dto.category_summary_dto import CategorySummary
 from authentication.application.shared.pagination_response import PaginatedResponse
 from authentication.domain.category.category_aggregrate import CategoryAggregrate
 
@@ -22,3 +23,7 @@ class ICategoryRepository:
 
     @abstractmethod
     async def delete(self, category_id : str) -> None: pass
+
+    @abstractmethod
+    async def get_summary(self) -> CategorySummary:
+        pass

@@ -97,7 +97,8 @@ class Container(containers.DeclarativeContainer):
         assignment_repository=assignment_repository,
         datetime_provider=datetime_provider,
         file_storage=file_storage,
-        unit_of_work=unit_of_work
+        unit_of_work=unit_of_work,
+        organization_client=organization_client
     )
 
 

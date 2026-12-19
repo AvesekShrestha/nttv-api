@@ -1,6 +1,9 @@
+from typing import Awaitable
+
 from pydantic import ValidationError
 
 from analytics.application.exceptions import MissingRequiredAttributeException
+from analytics.application.interfaces.performance_metric_repository_interface import IPerformanceMetricRepository
 from analytics.application.interfaces.ticket_activity_repository_interface import (
     ITicketActivityRepository,
 )
@@ -20,6 +23,7 @@ from analytics.domain.assignment_analytics.entity.assignment_analytics_entity im
 )
 from analytics.domain.events.kafka_event import KafkaEvent
 from analytics.domain.events.ticket_dispatch_event import TicketDispatchedEvent
+from analytics.domain.performance_mertic.entity.performance_matric_entity import PerformanceMetricEntity
 from analytics.domain.ticket_activity.entity.ticket_activity_entity import (
     TicketActivityEntity,
 )
@@ -34,11 +38,13 @@ class TicketDispatchedHandler(IEventHandler):
         ticket_activity_repository: ITicketActivityRepository,
         ticket_analytics_repository: ITicketAnalyticsRepository,
         assignment_analytics_repository: IAssignmentAnalyticsRepository,
+        performance_metric_repository: IPerformanceMetricRepository,
         id_generator: IIdGenerator,
     ):
         self._ticket_activity_repository = ticket_activity_repository
         self._ticket_analytics_repository = ticket_analytics_repository
         self._assignment_analytics_repository = assignment_analytics_repository
+        self._performance_metric_repository = performance_metric_repository
         self._id_generator = id_generator
 
     @property
@@ -95,4 +101,41 @@ class TicketDispatchedHandler(IEventHandler):
 
         await self._assignment_analytics_repository.save(assignment)
 
+        # 7. Update responsible agent ticket recived count
+        if payload.responsible_agent_id is not None:
+            await self._update_performance_metric(
+                dimension_type="AGENT",
+                dimension_id=payload.responsible_agent_id,
+            )
+
+        # 8. Update responsible team ticket recived count.
+        if payload.team_id is not None:
+            await self._update_performance_metric(
+                dimension_type="TEAM",
+                dimension_id=payload.team_id,
+            )
+
+    async def _update_performance_metric(
+        self,
+        dimension_type: str,
+        dimension_id: str,
+    ) -> None:
+
+        metric = (
+            await self._performance_metric_repository.get_by_dimension(
+                dimension_type=dimension_type,
+                dimension_id=dimension_id,
+            )
+        )
+
+        if metric is None:
+            metric = PerformanceMetricEntity.create(
+                metric_id=self._id_generator.generate_random_id(),
+                dimension_type=dimension_type,
+                dimension_id=dimension_id,
+            )
+
+        metric.record_ticket_received()
+
+        await self._performance_metric_repository.save(metric)
 

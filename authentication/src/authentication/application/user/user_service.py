@@ -6,6 +6,7 @@ from authentication.application.dto.change_password_dto import ChangePasswordDTO
 from authentication.application.dto.user_query_dto import UserQueryDTO
 from authentication.application.dto.user_response_dto import UserResponseDTO
 from authentication.application.dto.create_staff_dto import CreateStaffDTO
+from authentication.application.dto.user_summary_dto import UserSummary
 from authentication.application.dto.user_update_dto import UserUpdateDTO
 from authentication.application.events.user_created_event import UserCreatedEvent
 from authentication.application.exceptions.password_exception import InvalidPassword
@@ -178,6 +179,10 @@ class UserService(IUserService):
         await self.unit_of_work.commit()
 
         return self._to_response(user)
+
+    async def get_summary(self) -> UserSummary:
+
+        return await self.user_repository.get_summary()
 
     def _to_response(self, aggregate : UserAggregrate) -> UserResponseDTO : 
         return UserResponseDTO(

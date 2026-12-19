@@ -105,11 +105,9 @@ class PerformanceMetricEntity(Entity[str]):
         self._tickets_escalated += 1
 
     def record_acknowledgment_sla_breach(self):
-        self._acknowledgment_sla_eligible += 1
         self._acknowledgment_sla_breached += 1
 
     def record_resolution_sla_breach(self):
-        self._resolution_sla_eligible += 1
         self._resolution_sla_breached += 1
 
     def record_ticket_resolved(

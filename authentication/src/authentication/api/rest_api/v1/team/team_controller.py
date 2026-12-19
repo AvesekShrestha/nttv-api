@@ -10,6 +10,7 @@ from authentication.api.rest_api.v1.dependencies.authorization import require_ro
 from authentication.application.dto.bulk_team_request_dto import BulkTeamRequestDTO
 from authentication.application.dto.team_dto import AddTeamMemberDTO, TeamCreateDTO, TeamDetailResponseDTO, TeamResponseDTO, TeamUpdateDTO
 from authentication.application.dto.team_query_dto import TeamQueryDTO
+from authentication.application.dto.team_summary_dto import TeamSummary
 from authentication.application.shared.pagination_response import PaginatedResponse
 from authentication.application.team.team_service_interface import ITeamService
 from authentication.infrastructure.persistence.sqlalchemy.database import get_session
@@ -28,6 +29,15 @@ async def get_all(query : Annotated[TeamQueryDTO, Query()], session : AsyncSessi
     result = await team_service.get_all(query=query)
     return result
 
+@router.get("/summary", response_model=TeamSummary)
+async def get_summary(session : AsyncSession = Depends(get_session)):
+
+    container.session.override(session)
+    team_service = container.team_service()
+
+    result = await team_service.get_summary()
+    return result
+
 @router.get("/{team_id}", response_model=TeamDetailResponseDTO)
 async def get_by_id(team_id: str, session : AsyncSession = Depends(get_session)):
 
@@ -36,6 +46,7 @@ async def get_by_id(team_id: str, session : AsyncSession = Depends(get_session))
 
     result = await team_service.get_by_id(team_id=team_id)
     return result
+
 
 @router.post("/bulk", response_model=list[TeamDetailResponseDTO])
 async def get_teams_bulk(

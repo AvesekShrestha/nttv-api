@@ -1,4 +1,5 @@
 from authentication.application.dto.team_query_dto import TeamQueryDTO
+from authentication.application.dto.team_summary_dto import TeamSummary
 from authentication.application.dto.user_response_dto import UserResponseDTO
 from authentication.application.exceptions.category_exception import CategoryDoesNotExists
 from authentication.application.exceptions.team_exception import TeamNotFound
@@ -189,6 +190,9 @@ class TeamService(ITeamService):
             self._to_detail_response(team)
             for team in teams
         ]
+
+    async def get_summary(self) -> TeamSummary:
+        return await self.team_repository.get_summary()
 
     @staticmethod
     def _to_response(

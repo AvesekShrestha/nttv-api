@@ -35,3 +35,7 @@ class INotificationService(ABC):
     @abstractmethod
     async def mark_as_read(self, notification_id : str) -> None : 
         pass
+
+    @abstractmethod
+    async def read_all(self, user_id : str) -> None : 
+        pass

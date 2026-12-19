@@ -2,6 +2,7 @@ from fastapi import status
 
 from authentication.application.dto.category_dto import CategoryCreateDTO, CategoryResponseDTO, CategoryUpdateDTO
 from authentication.application.dto.category_query_dto import CategoryQueryDTO
+from authentication.application.dto.category_summary_dto import CategorySummary
 from authentication.application.exceptions.category_exception import CategoryDoesNotExists
 from authentication.application.interfaces.category_repository_interface import ICategoryRepository
 from authentication.application.category.category_service_interface import ICategoryService
@@ -121,6 +122,9 @@ class CategoryService(ICategoryService):
         await self.unit_of_work.commit()
 
         return True
+
+    async def get_summary(self) -> CategorySummary:
+        return await self.category_repository.get_summary()
 
     @staticmethod
     def _to_response(

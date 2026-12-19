@@ -11,6 +11,7 @@ from ticket.application.exceptions.organization_service_exceptions import (
 from ticket.application.shared.organization_client_interface import (
     IOrganizationClient,
 )
+from ticket.application.ticket.dto.category_response_dto import CategoryResponseDTO
 
 
 class OrganizationClient(IOrganizationClient):
@@ -112,3 +113,23 @@ class OrganizationClient(IOrganizationClient):
                 message="Unable to communicate with Authentication service",
                 status=503,
             ) from exc
+
+    async def get_category_by_id(self, category_id: str) -> CategoryResponseDTO:
+        try:
+            response = await self.http_client.get(
+                f"/api/v1/category/{category_id}",
+            )
+
+            response.raise_for_status()
+
+            return CategoryResponseDTO.model_validate(response.json())
+
+        except httpx.HTTPStatusError as exc:
+            self._handle_http_error(exc)
+
+        except httpx.RequestError as exc:
+            raise OrganizationServiceException(
+                message="Unable to communicate with Authentication service",
+                status=503,
+            ) from exc
+

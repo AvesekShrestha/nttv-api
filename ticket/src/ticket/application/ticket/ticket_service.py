@@ -1,10 +1,12 @@
 from fastapi import UploadFile
+import pydantic
 
 from ticket.application.assignment.exceptions.index import AssignmentNotAcknowledged
 from ticket.application.events.ticket_acknowledge_event import TicketAcknowledgedEvent
 from ticket.application.events.ticket_completed_event import TicketCompletedEvent
 from ticket.application.events.ticket_created_event import TicketCreatedEvent, TicketLocationDTO
 from ticket.application.shared.file_storage_interface import IFileStorage
+from ticket.application.shared.organization_client_interface import IOrganizationClient
 from ticket.application.shared.pagination_response_dto import PaginatedResponse
 from ticket.application.ticket.dto.activity_response_dto import TicketActivityResponseDTO
 from ticket.application.ticket.dto.ticket_create_dto import TicketCreateDTO
@@ -45,6 +47,7 @@ class TicketService(ITicketService):
         datetime_provider: IDateTimeProvider,
         file_storage: IFileStorage,
         unit_of_work: IUnitOfWork,
+        organization_client : IOrganizationClient
     ):
         self.id_generator = id_generator
         self.ticket_repository = ticket_repository
@@ -53,6 +56,7 @@ class TicketService(ITicketService):
         self.datetime_provider = datetime_provider
         self.file_storage = file_storage
         self.unit_of_work = unit_of_work
+        self.organization_client = organization_client
 
     async def get_by_id(self, ticket_id: str) -> TicketResponseDTO:
 
@@ -88,6 +92,8 @@ class TicketService(ITicketService):
     ) -> TicketResponseDTO:
 
         now = self.datetime_provider.now()
+
+        await self.organization_client.get_category_by_id(category_id=payload.category_id)
 
         ticket_id = self.id_generator.generate_ticket_id()
 

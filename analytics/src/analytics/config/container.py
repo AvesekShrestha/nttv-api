@@ -121,6 +121,7 @@ class Container(containers.DeclarativeContainer):
         ticket_activity_repository=ticket_activity_repository,
         ticket_analytics_repository=ticket_analytics_repository,
         assignment_analytics_repository=assignment_analytics_repository,
+        performance_metric_repository=performance_metric_repository,
         id_generator=id_generator,
     )
 

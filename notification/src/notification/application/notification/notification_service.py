@@ -68,9 +68,26 @@ class NotificationService(INotificationService) :
         notification : NotificationAggregate | None = await self._notification_repository.get_by_id(notification_id=notification_id)
         if notification is None : raise NotificationNotfound("Notificaiton not found")
 
+        if notification.is_read is True : return
+
         notification.mark_as_read()
         await self._notification_repository.save(notification)
         await self._unit_of_work.commit()
+
+    async def read_all(self, user_id : str) -> None:
+        now : datetime = self._datetime_provider.now()
+
+        notifications  = await self._notification_repository.get_all(
+            user_id=user_id,
+            is_read=False
+        )
+
+        for notification in notifications:
+            notification.mark_as_read(now=now)
+            await self._notification_repository.save(notification)
+            await self._unit_of_work.commit()
+
+        return
 
     def _to_response(self, aggregate : NotificationAggregate) -> NotificationResponseDTO : 
         return NotificationResponseDTO.model_validate(aggregate)

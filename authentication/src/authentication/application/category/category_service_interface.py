@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 
 from authentication.application.dto.category_dto import CategoryCreateDTO, CategoryResponseDTO, CategoryUpdateDTO
 from authentication.application.dto.category_query_dto import CategoryQueryDTO
+from authentication.application.dto.category_summary_dto import CategorySummary
 from authentication.application.shared.pagination_response import PaginatedResponse
 
 class ICategoryService(ABC):
@@ -41,3 +42,6 @@ class ICategoryService(ABC):
         category_id: str,
     ) -> bool:
         pass
+
+    @abstractmethod
+    async def get_summary(self) -> CategorySummary : pass

@@ -1,8 +1,9 @@
-from sqlalchemy import delete, select, func, or_, asc, desc
+from sqlalchemy import delete, select, func, or_, asc, desc, case
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from authentication.application.dto.team_query_dto import TeamQueryDTO
+from authentication.application.dto.team_summary_dto import TeamSummary
 from authentication.application.interfaces.team_repository_interface import ITeamRepository
 from authentication.application.shared.pagination_response import PaginatedResponse
 from authentication.domain.team.team_aggregate import TeamAggregate
@@ -168,3 +169,32 @@ class TeamRepository(ITeamRepository):
         await self.session.execute(stmt)
 
         await self.session.flush()
+
+    async def get_summary(self) -> TeamSummary:
+
+        stmt = select(
+            func.count(Team.id).label("total_team"),
+
+            func.count(
+                case((Team.level == "L1", 1))
+            ).label("total_level_1"),
+
+            func.count(
+                case((Team.level == "L2", 1))
+            ).label("total_level_2"),
+
+            func.count(
+                case((Team.level == "L3", 1))
+            ).label("total_level_3"),
+        )
+
+        result = await self.session.execute(stmt)
+
+        row = result.one()
+
+        return TeamSummary(
+            total_team=row.total_team,
+            total_level_1=row.total_level_1,
+            total_level_2=row.total_level_2,
+            total_level_3=row.total_level_3,
+        )

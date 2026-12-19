@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 
+from authentication.application.dto.team_summary_dto import TeamSummary
 from authentication.application.shared.pagination_response import PaginatedResponse
 from authentication.application.dto.team_query_dto import TeamQueryDTO
 
@@ -48,3 +49,7 @@ class ITeamRepository(ABC):
     ) -> None:
         pass
 
+
+    @abstractmethod
+    async def get_summary(self) -> TeamSummary:
+        pass
