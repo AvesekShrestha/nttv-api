@@ -261,9 +261,14 @@ class AssignmentService(IAssignmentService):
             previous_team_id=current_assignment.responsible_team_id,
             previous_agent_id=current_assignment.responsible_agent_id,
             new_team_ids=[t.team_id for t in request.teams],
-            new_agent_ids=[agent_id for t in request.teams for agent_id in t.agent_ids],
+            new_agent_ids=list(
+                dict.fromkeys(
+                    agent_id
+                    for team in request.teams
+                    for agent_id in team.agent_ids
+                )
+            ),
         )
-
         if assignment_type == AssignmentType.FORWARD:
             event = OutboxEvent.create(
                 key=actor_id,
