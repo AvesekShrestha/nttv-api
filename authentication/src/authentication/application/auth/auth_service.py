@@ -524,15 +524,21 @@ class AuthService(IAuthService):
         otp : OTPAggregate | None = await self._otp_repository.get_by_email(payload.email)
 
         if otp is None : raise OTPNotFound("No valid otp present for this user")
-        valid_otp = self._hasher.verify(password=payload.otp, hashed_password=otp.otp_hash)
+
+        if not otp.is_usable(self._datetime_provider.now()):
+            raise OTPExpired("OTP is expired")
+
+        valid_otp = await self._hasher.verify(password=payload.otp, hashed_password=otp.otp_hash)
 
         if not valid_otp : 
             otp.record_failed_attempt()
+
+            await self._otp_repository.update(otp)
+            await self._unit_of_work.commit()
+
             raise InvalidOTP("Invalid otp")
 
-        if not otp.is_usable(self._datetime_provider.now()):
-            otp.record_failed_attempt()
-            raise OTPExpired("OTP is expired")
+        otp.mark_consumed()
 
         if payload.new_password != payload.confirm_password : 
             raise InvalidPassword("Confirm and new password shouold match")
